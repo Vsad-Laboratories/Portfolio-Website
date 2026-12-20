@@ -7,6 +7,12 @@ function dossierButton(page: Page, name: string) {
   return page.locator("#work article button").filter({ hasText: name }).first();
 }
 
+async function open(page: Page, path = "/") {
+  const response = await page.goto(path);
+  await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+  return response;
+}
+
 async function skipBoot(page: Page) {
   await page.addInitScript(() => {
     try {
@@ -29,7 +35,7 @@ test.describe("reduced motion baseline", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("home renders the core sections and metadata", async ({ page }) => {
-    const response = await page.goto("/");
+    const response = await open(page);
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/VsadLabs/);
     await expect(page.locator("h1")).toContainText("We build");
@@ -48,14 +54,14 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("principles ticker is static and its pause control is removed", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const track = page.locator(".marquee-track");
     await expect(track).toHaveCSS("animation-name", "none");
     await expect(page.getByRole("button", { name: /ticker/i })).toBeHidden();
   });
 
   test("command palette opens with Ctrl+K, filters, and jumps to a section", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -77,8 +83,8 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("command palette shows an empty state and closes with Escape", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open command palette" }).first().click();
+    await open(page);
+    await page.getByRole("button", { name: /open command palette/i }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.type("zzzz-no-match");
     await expect(page.getByText("Nothing matches that query.")).toBeVisible();
@@ -94,7 +100,7 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("featured card opens a dossier with schematic and Escape closes it", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await dossierButton(page, "Sloter").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -108,7 +114,7 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("archive filters, searches, resets, and paginates", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const archive = page.locator("#archive");
     const status = archive.locator('[aria-live="polite"]');
     const group = page.locator('[role="group"][aria-label="Filter builds by domain"]');
@@ -138,7 +144,7 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("capabilities accordion is single-open and toggles inert state", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const metal = page.locator("#cap-trigger-metal");
     const systems = page.locator("#cap-trigger-systems");
 
@@ -153,7 +159,7 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("letter dialog opens from The Ask and closes cleanly", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await page.getByRole("button", { name: "Read the full letter" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -163,7 +169,7 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("division field updates on click and keyboard focus", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const buttons = page.locator('[aria-label="VSAD divisions"] button');
     await buttons.filter({ hasText: "Aerospace" }).click();
     await expect(buttons.filter({ hasText: "Aerospace" })).toHaveAttribute("aria-pressed", "true");
@@ -175,6 +181,7 @@ test.describe("reduced motion baseline", () => {
   test("404 page is styled and routes home", async ({ page }) => {
     const response = await page.goto("/definitely-not-a-real-route");
     expect(response?.status()).toBe(404);
+    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
     await expect(page.locator("h1")).toContainText(/isn.t in the lab/i);
     await page.getByRole("link", { name: /Return to base/i }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -187,7 +194,7 @@ test.describe("motion enabled", () => {
 
   test("copy email writes to the clipboard and shows a toast", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/");
+    await open(page);
     const copy = page.getByRole("button", { name: /Copy email/i });
     await copy.click();
     await expect(page.getByRole("button", { name: /Copied/i })).toBeVisible();
@@ -197,22 +204,34 @@ test.describe("motion enabled", () => {
   });
 
   test("principles ticker pauses and resumes", async ({ page }) => {
-    await page.goto("/");
+    test.setTimeout(90_000);
+    await open(page);
     const track = page.locator(".marquee-track");
     const toggle = page.getByRole("button", { name: /ticker/i });
+    // Center the ticker block, then keep the pointer away from the marquee so
+    // :hover never masks the explicit pause state.
+    await toggle.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect(page.locator(".marquee-wrap")).toBeInViewport();
+    await page.mouse.move(640, 690);
+    await expect(track).toHaveAttribute("data-paused", "false");
+    await expect(track).toHaveCSS("animation-play-state", "running");
+
     await toggle.click();
-    await page.mouse.move(600, 20);
+    await page.mouse.move(640, 690);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(track).toHaveAttribute("data-paused", "true");
     await expect(track).toHaveCSS("animation-play-state", "paused");
+
     await toggle.click();
-    await page.mouse.move(600, 20);
+    await page.mouse.move(640, 690);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(track).toHaveAttribute("data-paused", "false");
     await expect(track).toHaveCSS("animation-play-state", "running");
   });
 
   test("live WebGL stages mount and the command palette jumps with Lenis", async ({ page }) => {
     test.setTimeout(90_000);
-    await page.goto("/");
+    await open(page);
     await expect.poll(() => page.locator("canvas").count(), { timeout: 30_000 }).toBe(2);
     await expect(page.getByText(/Live WebGL/i)).toHaveCount(2);
 
@@ -243,7 +262,7 @@ test.describe("mobile", () => {
   });
 
   test("mobile navigation sheet, fallback poster, and dossier fit the viewport", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator('img[src="/images/vortex-poster.jpg"]')).toHaveCSS("opacity", "1");
 
