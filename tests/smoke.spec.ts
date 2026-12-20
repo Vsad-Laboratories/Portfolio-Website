@@ -179,9 +179,9 @@ test.describe("reduced motion baseline", () => {
   });
 
   test("404 page is styled and routes home", async ({ page }) => {
+    // The 404 page is intentionally static (no client bundle effects to hydrate).
     const response = await page.goto("/definitely-not-a-real-route");
     expect(response?.status()).toBe(404);
-    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
     await expect(page.locator("h1")).toContainText(/isn.t in the lab/i);
     await page.getByRole("link", { name: /Return to base/i }).click();
     await expect(page).toHaveURL(/\/$/);

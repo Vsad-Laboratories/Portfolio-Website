@@ -131,6 +131,7 @@ The suite covers rendering, the command palette, dossiers, archive filtering/sea
 The site is a static export deployed as a Cloudflare Worker with Static Assets.
 
 - Config: `wrangler.jsonc` (`name: vsad-portfolio`, assets from `./out`, `404-page` handling)
+- Headers: `public/_headers` (security headers site-wide, immutable caching for fingerprinted `/_next/static/*`, one-week caching for images and icons)
 - URL: `https://vsad-portfolio.vsad-pvt.workers.dev`
 - Canonical/OG metadata is set in `src/app/layout.tsx` (`SITE_URL`)
 
