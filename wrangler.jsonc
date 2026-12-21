@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "vsad-portfolio",
+  "name": "vsad",
   "compatibility_date": "2026-12-20",
   "assets": {
     "directory": "./out",

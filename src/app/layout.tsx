@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
+import { SITE_URL } from "@/content/profile";
 import "./globals.css";
 
-const archivo = Archivo({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -22,10 +24,9 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://vsad-portfolio.vsad-pvt.workers.dev";
-const SITE_TITLE = "VsadLabs — Hard systems, built from first principles";
+const SITE_TITLE = "VsadLabs — Systems built from first principles";
 const SITE_DESCRIPTION =
-  "VsadLabs is the one-person R&D lab of VSAD — Vortex Systems and Defenses. Fifteen divisions, eight public projects, and thirty-plus private builds across systems, AI, security, aerospace, and product.";
+  "VsadLabs is the independent R&D lab of VSAD — Vortex Systems and Defenses. Systems engineering, compilers, neural networks, security, and desktop software.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -63,7 +64,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "VsadLabs — Hard systems, built from first principles.",
+        alt: "VsadLabs — Systems built from first principles.",
       },
     ],
   },
@@ -93,8 +94,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var skip=false;try{skip=!!sessionStorage.getItem("vsad-booted")}catch(e){}if(skip||window.matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("skip-boot")}}catch(e){document.documentElement.classList.add("skip-boot")}})();`;
-
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -115,7 +114,6 @@ const JSON_LD = {
     "C++",
     "Spiking neural networks",
     "Cybersecurity",
-    "Aerospace mathematics",
     "Product architecture",
   ],
 };
@@ -124,11 +122,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`dark ${archivo.variable} ${geist.variable} ${geistMono.variable}`}
+      className={`dark ${instrumentSerif.variable} ${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}

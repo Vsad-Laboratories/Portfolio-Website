@@ -1,10 +1,8 @@
-import { AskSection } from "@/components/ask";
-import { CapabilitiesSection } from "@/components/capabilities";
+import { ApproachSection } from "@/components/approach";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
-import { LabSection } from "@/components/lab";
-import { MethodSection } from "@/components/method";
+import { SignalsSection } from "@/components/signals";
 import { SiteEffects } from "@/components/site-effects";
 import { WorkSection } from "@/components/work";
 
@@ -13,18 +11,16 @@ export default function HomePage() {
     <SiteEffects>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[300] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-[var(--ember)] focus:px-5 focus:text-sm focus:font-medium focus:text-black"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[300] focus:inline-flex focus:min-h-10 focus:items-center focus:rounded-full focus:bg-[var(--bone)] focus:px-5 focus:text-sm focus:font-medium focus:text-[#050608]"
       >
         Skip to content
       </a>
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <LabSection />
         <WorkSection />
-        <CapabilitiesSection />
-        <MethodSection />
-        <AskSection />
+        <SignalsSection />
+        <ApproachSection />
       </main>
       <Footer />
     </SiteEffects>

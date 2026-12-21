@@ -3,15 +3,16 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Dot + lagging ring cursor. Native cursor stays intact if JS fails, on touch,
- * and for text inputs. State is written straight to the DOM to keep React out
- * of the per-frame path.
+ * Refined dot + lagging ring cursor with steel-blue interactive state and a
+ * subtle click ripple. Writes straight to DOM transforms to stay off React's
+ * render cycle. Never activates on touch, reduced motion, or text inputs.
  */
 export function CustomCursor() {
   const rootRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const pulseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine)");
@@ -22,7 +23,8 @@ export function CustomCursor() {
     const dot = dotRef.current;
     const ring = ringRef.current;
     const label = labelRef.current;
-    if (!root || !dot || !ring || !label) return;
+    const pulse = pulseRef.current;
+    if (!root || !dot || !ring || !label || !pulse) return;
 
     document.documentElement.classList.add("has-custom-cursor");
     root.dataset.state = "hidden";
@@ -34,11 +36,11 @@ export function CustomCursor() {
     let raf = 0;
 
     const render = () => {
-      ringPos.x += (target.x - ringPos.x) * 0.16;
-      ringPos.y += (target.y - ringPos.y) * 0.16;
+      ringPos.x += (target.x - ringPos.x) * 0.14;
+      ringPos.y += (target.y - ringPos.y) * 0.14;
 
       dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
-      ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) scale(${pressed ? 0.84 : 1})`;
+      ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) scale(${pressed ? 0.82 : 1})`;
       raf = window.requestAnimationFrame(render);
     };
 
@@ -97,6 +99,11 @@ export function CustomCursor() {
     const onDown = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       pressed = true;
+      pulse.style.setProperty("--cx", `${event.clientX}px`);
+      pulse.style.setProperty("--cy", `${event.clientY}px`);
+      pulse.classList.remove("is-pulsing");
+      void pulse.offsetWidth;
+      pulse.classList.add("is-pulsing");
     };
 
     const onUp = (event: PointerEvent) => {
@@ -146,6 +153,7 @@ export function CustomCursor() {
 
   return (
     <div ref={rootRef} className="cursor-root" data-state="hidden" aria-hidden="true">
+      <div ref={pulseRef} className="cursor-pulse" />
       <div ref={ringRef} className="cursor-ring">
         <span ref={labelRef} className="cursor-label" />
       </div>

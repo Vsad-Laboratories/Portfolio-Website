@@ -19,6 +19,7 @@ next-env.d.ts
 
 # local source material — never publish raw notes
 /whoami.md
+/opencode-session.md
 
 # env
 .env*

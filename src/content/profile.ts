@@ -1,3 +1,5 @@
+export const SITE_URL = "https://vsad.vsad-pvt.workers.dev";
+
 export const profile = {
   handle: "VsadLabs",
   legalName: "VSAD — Vortex Systems and Defenses",
@@ -7,6 +9,8 @@ export const profile = {
     label: "GitHub",
     handle: "@Vsad-Laboratories",
     href: "https://github.com/Vsad-Laboratories",
+    apiUser: "https://api.github.com/users/Vsad-Laboratories",
+    apiRepos: "https://api.github.com/users/Vsad-Laboratories/repos?per_page=100&sort=pushed",
   },
   x: {
     label: "X",
@@ -23,19 +27,10 @@ export const profile = {
 
 export const socials = [profile.github, profile.x, profile.youtube] as const;
 
-export const stats = [
-  { value: "15", label: "Divisions", detail: "across eight named fields" },
-  { value: "8", label: "Public projects", detail: "open on GitHub" },
-  { value: "30+", label: "Private builds", detail: "shipped or in active R&D" },
-  { value: "1", label: "Owner", detail: "architecture to final line" },
-] as const;
-
 export const navItems = [
-  { id: "lab", index: "01", label: "The Lab" },
-  { id: "work", index: "02", label: "Work" },
-  { id: "capabilities", index: "03", label: "Capabilities" },
-  { id: "method", index: "04", label: "Method" },
-  { id: "ask", index: "05", label: "The Ask" },
+  { id: "work", label: "Work" },
+  { id: "signals", label: "Signals" },
+  { id: "approach", label: "Approach" },
 ] as const;
 
 export type SectionId = (typeof navItems)[number]["id"];

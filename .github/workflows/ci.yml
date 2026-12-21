@@ -40,5 +40,7 @@ jobs:
           test -f out/index.html
           test -f out/404.html
           test -f out/og.png
-          test -f out/images/vortex-poster.jpg
+          test -f out/images/instrument-poster.jpg
+          test -f out/_headers
           test -f out/brand/vsad-mark.png
+          test ! -e out/whoami.md

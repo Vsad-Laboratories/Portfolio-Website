@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { MenuIcon, SearchIcon, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MenuIcon } from "lucide-react";
 import { useLenis } from "lenis/react";
 
 import { BrandIcon } from "@/components/brand-icon";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetClose,
@@ -33,10 +32,10 @@ export function Header() {
       const scrollY = window.scrollY;
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      setScrolled(scrollY > 28);
+      setScrolled(scrollY > 24);
       setProgress(Math.min(1, Math.max(0, scrollY / max)));
 
-      const probe = scrollY + window.innerHeight * 0.34;
+      const probe = scrollY + window.innerHeight * 0.36;
       let current = "top";
       for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
@@ -66,58 +65,50 @@ export function Header() {
     else lenis.start();
   }, [menuOpen, lenis]);
 
-  const openCommand = useCallback(() => {
-    window.dispatchEvent(new CustomEvent("vsad:open-command"));
-  }, []);
-
   const closeMenuAndScroll = useCallback(
     (id: string) => {
       setMenuOpen(false);
       window.setTimeout(() => {
         lenis?.start();
-        lenis?.scrollTo(`#${id}`, { duration: 1.1 });
-      }, 80);
+        lenis?.scrollTo(`#${id}`, { duration: 1.05 });
+      }, 70);
     },
     [lenis],
   );
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500",
-          scrolled || menuOpen
-            ? "glass border-b border-[var(--line)]"
-            : "border-b border-transparent bg-transparent",
-        )}
-      >
-        <div className="wrap flex h-[72px] items-center justify-between gap-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4 sm:pt-5">
+        <div
+          className={cn(
+            "pointer-events-auto relative flex h-12 items-center gap-1 overflow-hidden rounded-full px-2 transition-[background-color,border-color,box-shadow,max-width] duration-500 sm:h-[50px] sm:gap-2 sm:px-2.5",
+            "glass-pill",
+            scrolled && "border-white/[0.13] bg-[#08090c]/82",
+          )}
+        >
           <a
             href="#top"
-            className="group flex shrink-0 items-center gap-3"
+            className="group flex shrink-0 items-center gap-2 rounded-full py-1 pr-2.5 pl-1 transition-colors hover:bg-white/[0.04]"
           >
-            <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-black">
+            <span className="flex size-7 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-black">
               <Image
                 src="/brand/vsad-mark.png"
                 alt=""
-                width={44}
-                height={44}
-                className="size-10 object-cover transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110"
+                width={32}
+                height={32}
+                className="size-8 object-cover grayscale contrast-125 transition-transform duration-500 group-hover:scale-110"
                 priority
               />
             </span>
-            <span className="flex items-baseline gap-1.5">
-              <span className="font-display text-[1.3rem] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)]">
-                VSAD
-              </span>
-              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.2em] text-[var(--ember)]">
-                Labs
-              </span>
-              <span className="sr-only">— back to top</span>
+            <span className="text-[13px] font-medium tracking-[-0.015em] text-[var(--bone)]">
+              VsadLabs
             </span>
+            <span className="sr-only">— back to top</span>
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          <span className="hidden h-4 w-px bg-white/10 md:block" aria-hidden="true" />
+
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex">
             {navItems.map((item) => {
               const isActive = active === item.id;
               return (
@@ -126,99 +117,68 @@ export function Header() {
                   href={`#${item.id}`}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] transition-colors duration-300",
-                    isActive ? "text-[var(--ink)]" : "text-[#96938c] hover:text-[var(--ink)]",
+                    "relative rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-250",
+                    isActive
+                      ? "bg-white/[0.08] text-[var(--bone)]"
+                      : "text-[#9a9fa8] hover:bg-white/[0.04] hover:text-[var(--bone)]",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "font-mono text-[9px] tracking-[0.08em] transition-colors",
-                      isActive ? "text-[var(--ember)]" : "text-[#85827b] group-hover:text-[#96938c]",
-                    )}
-                  >
-                    {item.index}
-                  </span>
                   {item.label}
-                  <span
-                    className={cn(
-                      "absolute inset-x-3.5 -bottom-[1px] h-px origin-left bg-[var(--ember)] transition-transform duration-300",
-                      isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
-                    )}
-                  />
                 </a>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openCommand}
-              className="hidden h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.025] px-3 text-[12px] text-[#a8a59e] transition-colors hover:border-[var(--line-strong)] hover:bg-white/[0.06] hover:text-[var(--ink)] sm:flex"
-            >
-              <span className="sr-only">Open command palette:</span>
-              <SearchIcon className="size-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Command</span>
-              <kbd className="ml-1 rounded border border-white/10 bg-black/50 px-1.5 py-0.5 font-mono text-[10px] text-[#8b8881]">
-                ⌘K
-              </kbd>
-            </button>
+          <a
+            href="#contact"
+            className="hidden h-8 items-center gap-1.5 rounded-full bg-[var(--bone)] px-3.5 text-[12.5px] font-medium text-[#050608] transition-colors hover:bg-white md:inline-flex"
+            data-cursor="MAIL"
+          >
+            Contact
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
 
-            <button
-              type="button"
-              onClick={openCommand}
-              aria-label="Open command palette"
-              className="inline-flex size-11 items-center justify-center rounded-full border border-[var(--line)] bg-white/[0.025] text-[#c9c6bf] transition-colors hover:border-[var(--line-strong)] hover:text-white sm:hidden"
-            >
-              <SearchIcon className="size-4" aria-hidden="true" />
-            </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            className="inline-flex size-9 items-center justify-center rounded-full text-[var(--bone)] transition-colors hover:bg-white/[0.08] md:hidden"
+          >
+            <MenuIcon className="size-4" aria-hidden="true" />
+          </button>
 
-            <Button asChild size="sm" className="hidden md:inline-flex">
-              <a href={mailtoHref("Hard problem for VsadLabs")} data-cursor="MAIL">
-                Let&apos;s talk
-                <ArrowUpRight className="btn-arrow size-4" aria-hidden="true" />
-              </a>
-            </Button>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              className="inline-flex size-11 items-center justify-center rounded-full border border-[var(--line)] bg-white/[0.025] text-[var(--ink)] transition-colors hover:border-[var(--line-strong)] hover:bg-white/[0.07] lg:hidden"
-            >
-              <MenuIcon className="size-5" aria-hidden="true" />
-            </button>
-          </div>
+          {/* Hairline scroll progress along the pill bottom */}
+          <span
+            className="pointer-events-none absolute inset-x-3 bottom-0 h-px origin-left bg-[var(--steel)]/85 transition-opacity duration-300"
+            style={{
+              transform: `scaleX(${progress})`,
+              opacity: progress > 0.01 ? 1 : 0,
+            }}
+            aria-hidden="true"
+          />
         </div>
-
-        <div
-          className="absolute inset-x-0 bottom-0 h-px origin-left bg-[var(--ember)]"
-          style={{ transform: `scaleX(${progress})` }}
-          aria-hidden="true"
-        />
       </header>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
           id="mobile-nav"
           side="right"
-          className="w-[min(94vw,440px)] gap-0 border-l border-[var(--line-strong)] bg-[#040404] p-0"
+          className="w-[min(92vw,380px)] gap-0 border-l border-[var(--line-strong)] bg-[#050608] p-0"
           closeLabel="Close menu"
         >
           <SheetTitle className="sr-only">Site navigation</SheetTitle>
           <SheetDescription className="sr-only">
-            Jump to a section, open the command palette, or contact VsadLabs.
+            Navigate to a section or contact VsadLabs.
           </SheetDescription>
 
           <div className="flex h-full flex-col overflow-y-auto dossier-scroll">
-            <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-5 pr-20">
-              <span className="mono-label text-[var(--ember)]">Index // 05 sections</span>
-              <span className="mono-label text-[#8f8c85]">2026</span>
+            <div className="flex items-center border-b border-[var(--line)] px-6 py-5 pr-16">
+              <span className="text-[13px] font-medium text-[var(--bone)]">VsadLabs</span>
             </div>
 
-            <nav aria-label="Mobile" className="flex flex-col px-3 py-4">
+            <nav aria-label="Mobile" className="flex flex-col px-3 py-5">
               {navItems.map((item) => (
                 <SheetClose asChild key={item.id}>
                   <a
@@ -227,41 +187,39 @@ export function Header() {
                       event.preventDefault();
                       closeMenuAndScroll(item.id);
                     }}
-                    className="group flex items-center justify-between gap-4 rounded-lg px-3 py-4 transition-colors hover:bg-white/[0.04]"
+                    className="group flex items-center justify-between rounded-xl px-4 py-4 transition-colors hover:bg-white/[0.04]"
                   >
-                    <span className="flex items-baseline gap-4">
-                      <span className="font-mono text-[11px] tracking-[0.12em] text-[var(--ember)]">
-                        {item.index}
-                      </span>
-                      <span className="font-display text-[2rem] font-bold uppercase leading-none tracking-[-0.03em] text-[var(--ink)] transition-transform duration-300 group-hover:translate-x-1">
-                        {item.label}
-                      </span>
+                    <span className="serif-display text-[2.1rem] text-[var(--bone)] transition-transform duration-300 group-hover:translate-x-1">
+                      {item.label}
                     </span>
                     <ArrowUpRight
-                      className="size-5 text-[#87847d] transition-colors group-hover:text-[var(--ember)]"
+                      className="size-4 text-[#7e838c] transition-colors group-hover:text-[var(--steel)]"
                       aria-hidden="true"
                     />
                   </a>
                 </SheetClose>
               ))}
+              <SheetClose asChild>
+                <a
+                  href="#contact"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    closeMenuAndScroll("contact");
+                  }}
+                  className="group flex items-center justify-between rounded-xl px-4 py-4 transition-colors hover:bg-white/[0.04]"
+                >
+                  <span className="serif-display text-[2.1rem] text-[var(--steel-soft)] transition-transform duration-300 group-hover:translate-x-1">
+                    Contact
+                  </span>
+                  <ArrowUpRight
+                    className="size-4 text-[var(--steel)]"
+                    aria-hidden="true"
+                  />
+                </a>
+              </SheetClose>
             </nav>
 
             <div className="mt-auto space-y-5 border-t border-[var(--line)] px-6 py-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  window.setTimeout(openCommand, 120);
-                }}
-                className="flex w-full items-center justify-between rounded-full border border-[var(--line)] bg-white/[0.025] px-4 py-3 text-left text-[13px] text-[#c9c6bf] transition-colors hover:border-[var(--line-strong)] hover:text-white"
-              >
-                <span className="flex items-center gap-2">
-                  <SearchIcon className="size-4" aria-hidden="true" />
-                  Command palette
-                </span>
-                <kbd className="font-mono text-[10px] text-[#8f8c85]">⌘K</kbd>
-              </button>
-
               <div className="flex flex-wrap gap-2">
                 {socials.map((social) => {
                   const key =
@@ -272,7 +230,7 @@ export function Header() {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-[13px] text-[#c9c6bf] transition-colors hover:border-[var(--line-strong)] hover:text-white"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line)] px-3.5 text-[13px] text-[#c3c7cf] transition-colors hover:border-[var(--line-strong)] hover:text-white"
                     >
                       <BrandIcon name={key} className="size-3.5" />
                       {social.label}
@@ -280,21 +238,12 @@ export function Header() {
                   );
                 })}
               </div>
-
-              <div className="space-y-1">
-                <p className="mono-label text-[#8f8c85]">Direct line</p>
-                <a
-                  href={mailtoHref("Hard problem for VsadLabs")}
-                  className="link-underline break-all text-[15px] text-[var(--ink)]"
-                >
-                  {profile.email}
-                </a>
-              </div>
-
-              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#8d8a84]">
-                <span className="status-dot" aria-hidden="true" />
-                Available for hard problems
-              </p>
+              <a
+                href={mailtoHref("Inquiry for VsadLabs")}
+                className="link-underline break-all text-[14px] text-[var(--bone)]"
+              >
+                {profile.email}
+              </a>
             </div>
           </div>
         </SheetContent>

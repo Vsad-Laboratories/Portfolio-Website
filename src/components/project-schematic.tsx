@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 function TopBar({ left, right }: { left: string; right?: string }) {
   return (
     <div className="relative z-10 flex items-center justify-between gap-3">
-      <span className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-[var(--ember)]">
+      <span className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-[var(--steel)]">
         {left}
       </span>
       {right && (
@@ -35,7 +35,7 @@ function GridBackdrop() {
 
 function Label({ children }: { children: ReactNode }) {
   return (
-    <span className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-[#8e8b84]">
+    <span className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-[#8a919e]">
       {children}
     </span>
   );
@@ -66,11 +66,11 @@ function CompilerSchematic() {
                 <span
                   className={cn(
                     "size-1.5 shrink-0 rounded-full",
-                    index === 0 ? "bg-[var(--ember)]" : "bg-[#5d5b56]",
+                    index === 0 ? "bg-[var(--steel)]" : "bg-[#58606d]",
                   )}
                 />
                 {index === 1 && (
-                  <span className="sch-scan run absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-[var(--ember)]/20 to-transparent" />
+                  <span className="sch-scan run absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-[var(--steel)]/20 to-transparent" />
                 )}
               </div>
             ))}
@@ -84,7 +84,7 @@ function CompilerSchematic() {
 
         <div className="relative hidden w-5 shrink-0 items-center sm:flex">
           <span className="h-px w-full bg-[var(--line-strong)]" />
-          <span className="absolute -right-1 size-1.5 rotate-45 border-t border-r border-[var(--ember)]" />
+          <span className="absolute -right-1 size-1.5 rotate-45 border-t border-r border-[var(--steel)]" />
         </div>
 
         <div className="flex flex-1 flex-col justify-between gap-3">
@@ -96,12 +96,12 @@ function CompilerSchematic() {
                   key={stage}
                   className="relative border border-[var(--line)] bg-[#0b0b0b] px-1 py-2 text-center font-mono text-[8px] uppercase tracking-[0.06em] text-[#d6d3cc] sm:px-1.5 sm:py-2.5 sm:text-[9.5px]"
                 >
-                  <span className="mb-1 block text-[7px] text-[var(--ember)]">
+                  <span className="mb-1 block text-[7px] text-[var(--steel)]">
                     0{index + 1}
                   </span>
                   {stage}
                   {index === 2 && (
-                    <span className="absolute inset-x-1 -bottom-px h-px bg-[var(--ember)]" />
+                    <span className="absolute inset-x-1 -bottom-px h-px bg-[var(--steel)]" />
                   )}
                 </div>
               ))}
@@ -116,7 +116,7 @@ function CompilerSchematic() {
                   y1="5"
                   x2="400"
                   y2="5"
-                  stroke="rgba(255,77,28,0.7)"
+                  stroke="rgba(127,167,219,0.7)"
                   strokeWidth="1"
                   strokeDasharray="4 8"
                   className="run sch-dash"
@@ -160,7 +160,7 @@ function CompilerSchematic() {
 
       <div className="relative z-10 mt-3 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-2.5 font-mono text-[8px] uppercase tracking-[0.14em] text-[#8f8c85]">
         <span>Read short / run fast</span>
-        <span className="text-[var(--ember-soft)]">C++-class speed target</span>
+        <span className="text-[var(--steel-soft)]">C++-class speed target</span>
       </div>
     </div>
   );
@@ -180,9 +180,9 @@ function TerminalSchematic() {
           <div className="flex items-center gap-1.5" aria-hidden="true">
             <span className="size-2 rounded-full bg-[#3d3b37]" />
             <span className="size-2 rounded-full bg-[#3d3b37]" />
-            <span className="size-2 rounded-full bg-[var(--ember)]/80" />
+            <span className="size-2 rounded-full bg-[var(--steel)]/80" />
           </div>
-          <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#8e8b84]">
+          <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#8a919e]">
             vam · one core · two surfaces
           </span>
           <span className="font-mono text-[8px] text-[#817e77]">RUST</span>
@@ -202,7 +202,7 @@ function TerminalSchematic() {
                   <span
                     className={cn(
                       "size-1.5 rounded-full",
-                      index === 0 ? "bg-[var(--ember)]" : "bg-[#8e8b84]",
+                      index === 0 ? "bg-[var(--steel)]" : "bg-[#8a919e]",
                     )}
                   />
                 </div>
@@ -220,15 +220,15 @@ function TerminalSchematic() {
               <path
                 d="M0 20 H11 V70 H0 M11 45 H22"
                 fill="none"
-                stroke="rgba(255,77,28,0.75)"
+                stroke="rgba(127,167,219,0.75)"
                 strokeWidth="1"
                 strokeDasharray="3 4"
                 className="run sch-dash"
               />
             </svg>
-            <div className="relative flex size-[70px] flex-col items-center justify-center rounded-full border border-[var(--ember)]/50 bg-[#0d0806] text-center sm:size-[92px]">
-              <span className="absolute inset-1.5 rounded-full border border-dashed border-[var(--ember)]/30 sch-orbit run" />
-              <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-[var(--ember)]">
+            <div className="relative flex size-[70px] flex-col items-center justify-center rounded-full border border-[var(--steel)]/50 bg-[#080b10] text-center sm:size-[92px]">
+              <span className="absolute inset-1.5 rounded-full border border-dashed border-[var(--steel)]/30 sch-orbit run" />
+              <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-[var(--steel)]">
                 One
               </span>
               <span className="font-display text-[13px] font-bold uppercase leading-none tracking-[-0.02em] text-white sm:text-base">
@@ -258,7 +258,7 @@ function TerminalSchematic() {
                     {item.note}
                   </p>
                 </div>
-                <span className="size-1.5 rounded-full bg-[#55534e]" />
+                <span className="size-1.5 rounded-full bg-[#525a67]" />
               </div>
             ))}
           </div>
@@ -266,9 +266,9 @@ function TerminalSchematic() {
 
         <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] bg-black/60 px-3 py-2 font-mono text-[8px] sm:text-[9px]">
           <span className="flex items-center gap-2 text-[#a6a39c]">
-            <span className="text-[var(--ember)]">›</span>
+            <span className="text-[var(--steel)]">›</span>
             One binary · offline-first · Arch Linux
-            <span className="sch-blink run inline-block h-3 w-[5px] bg-[var(--ember)]/80" />
+            <span className="sch-blink run inline-block h-3 w-[5px] bg-[var(--steel)]/80" />
           </span>
           <span className="hidden uppercase tracking-[0.14em] text-[#85827b] sm:inline">
             No duplicated logic
@@ -297,12 +297,12 @@ function TrajectorySchematic() {
         >
           <defs>
             <linearGradient id="sky-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff4d1c" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#ff4d1c" stopOpacity="0" />
+              <stop offset="0%" stopColor="#7fa7db" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#7fa7db" stopOpacity="0" />
             </linearGradient>
             <radialGradient id="sky-soft" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ff4d1c" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#ff4d1c" stopOpacity="0" />
+              <stop offset="0%" stopColor="#7fa7db" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#7fa7db" stopOpacity="0" />
             </radialGradient>
           </defs>
 
@@ -344,14 +344,14 @@ function TrajectorySchematic() {
           <path
             d="M 66 218 C 150 206, 176 96, 270 120 C 350 140, 386 206, 512 74"
             fill="none"
-            stroke="#ff4d1c"
+            stroke="#7fa7db"
             strokeWidth="1.8"
             opacity="0.55"
           />
           <path
             d="M 66 218 C 150 206, 176 96, 270 120 C 350 140, 386 206, 512 74"
             fill="none"
-            stroke="#ff8a5c"
+            stroke="#b8cde8"
             strokeWidth="2.6"
             strokeLinecap="round"
             strokeDasharray="10 16"
@@ -362,12 +362,12 @@ function TrajectorySchematic() {
           <circle cx="270" cy="120" r="10" fill="none" stroke="#f2efe9" strokeOpacity="0.35" />
 
           <circle cx="512" cy="74" r="36" fill="url(#sky-soft)" className="run sch-pulse" />
-          <circle cx="512" cy="74" r="16" fill="none" stroke="#ff7a45" strokeWidth="1.3" />
+          <circle cx="512" cy="74" r="16" fill="none" stroke="#a4c1e6" strokeWidth="1.3" />
           <circle cx="512" cy="74" r="5" fill="#ffd4bd" />
-          <line x1="512" y1="48" x2="512" y2="64" stroke="#ff7a45" strokeWidth="1" />
-          <line x1="512" y1="84" x2="512" y2="100" stroke="#ff7a45" strokeWidth="1" />
-          <line x1="486" y1="74" x2="502" y2="74" stroke="#ff7a45" strokeWidth="1" />
-          <line x1="522" y1="74" x2="538" y2="74" stroke="#ff7a45" strokeWidth="1" />
+          <line x1="512" y1="48" x2="512" y2="64" stroke="#a4c1e6" strokeWidth="1" />
+          <line x1="512" y1="84" x2="512" y2="100" stroke="#a4c1e6" strokeWidth="1" />
+          <line x1="486" y1="74" x2="502" y2="74" stroke="#a4c1e6" strokeWidth="1" />
+          <line x1="522" y1="74" x2="538" y2="74" stroke="#a4c1e6" strokeWidth="1" />
 
           <text x="40" y="258" fill="#77746d" fontSize="9" fontFamily="var(--font-geist-mono), monospace" letterSpacing="1.6">
             RELEASE
@@ -382,7 +382,7 @@ function TrajectorySchematic() {
             <div className="border border-[var(--line)] bg-black/65 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-[#c7c4bd] backdrop-blur-sm">
               Webcam → Track → Smoothness
             </div>
-            <div className="hidden border border-[var(--ember)]/35 bg-[#150a06]/85 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-[var(--ember-soft)] backdrop-blur-sm sm:block">
+            <div className="hidden border border-[var(--steel)]/35 bg-[#0a0f17]/85 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-[var(--steel-soft)] backdrop-blur-sm sm:block">
               hackPHS 2026 winner
             </div>
           </div>
@@ -394,7 +394,7 @@ function TrajectorySchematic() {
                   className={cn(
                     "border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.1em] backdrop-blur-sm",
                     index === 3
-                      ? "border-[var(--ember)]/35 bg-[#150a06]/85 text-[var(--ember-soft)]"
+                      ? "border-[var(--steel)]/35 bg-[#0a0f17]/85 text-[var(--steel-soft)]"
                       : "border-[var(--line)] bg-black/65 text-[#b8b5ae]",
                   )}
                 >
@@ -435,7 +435,7 @@ function RedactionSchematic() {
               <span className="text-[#8f8c85]">phone:</span> +1 555 0100
             </p>
           </div>
-          <span className="sch-scan run pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[var(--ember)]/20 to-transparent" />
+          <span className="sch-scan run pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[var(--steel)]/20 to-transparent" />
         </div>
 
         <div className="flex items-center justify-center">
@@ -449,12 +449,12 @@ function RedactionSchematic() {
             >
               <path
                 d="M1 22 H26"
-                stroke="rgba(255,77,28,0.8)"
+                stroke="rgba(127,167,219,0.8)"
                 strokeWidth="1.2"
                 strokeDasharray="4 5"
                 className="run sch-dash"
               />
-              <path d="M21 17 L27 22 L21 27" fill="none" stroke="#ff5a24" strokeWidth="1.2" />
+              <path d="M21 17 L27 22 L21 27" fill="none" stroke="#7fa7db" strokeWidth="1.2" />
             </svg>
           </div>
         </div>
@@ -467,19 +467,19 @@ function RedactionSchematic() {
           <div className="mt-2 space-y-1.5 font-mono text-[9px] leading-none sm:text-[10px]">
             <p className="truncate">
               <span className="text-[#8f8c85]">email:</span>{" "}
-              <span className="rounded-sm border border-[var(--ember)]/40 bg-[var(--ember)]/10 px-1 py-0.5 text-[var(--ember-soft)]">
+              <span className="rounded-sm border border-[var(--steel)]/40 bg-[var(--steel)]/10 px-1 py-0.5 text-[var(--steel-soft)]">
                 [REDACTED]
               </span>
             </p>
             <p className="truncate">
               <span className="text-[#8f8c85]">token:</span>{" "}
-              <span className="rounded-sm border border-[var(--ember)]/40 bg-[var(--ember)]/10 px-1 py-0.5 text-[var(--ember-soft)]">
+              <span className="rounded-sm border border-[var(--steel)]/40 bg-[var(--steel)]/10 px-1 py-0.5 text-[var(--steel-soft)]">
                 [REDACTED]
               </span>
             </p>
             <p className="truncate">
               <span className="text-[#8f8c85]">phone:</span>{" "}
-              <span className="rounded-sm border border-[var(--ember)]/40 bg-[var(--ember)]/10 px-1 py-0.5 text-[var(--ember-soft)]">
+              <span className="rounded-sm border border-[var(--steel)]/40 bg-[var(--steel)]/10 px-1 py-0.5 text-[var(--steel-soft)]">
                 [REDACTED]
               </span>
             </p>
@@ -498,7 +498,7 @@ function RedactionSchematic() {
             </span>
           ))}
         </div>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--ember-soft)]">
+        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--steel-soft)]">
           Zyla listing 16371
         </span>
       </div>
@@ -518,7 +518,7 @@ function StudioSchematic() {
       <div className="relative z-10 mt-4 flex flex-1 flex-col overflow-hidden rounded-lg border border-[var(--line-strong)] bg-[#060606]/95">
         <div className="flex items-center justify-between border-b border-[var(--line)] px-3 py-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="size-2 rounded-full bg-[var(--ember)]/80" />
+            <span className="size-2 rounded-full bg-[var(--steel)]/80" />
             <span className="size-2 rounded-full bg-[#35332f]" />
             <span className="size-2 rounded-full bg-[#35332f]" />
           </div>
@@ -555,14 +555,14 @@ function StudioSchematic() {
                   key={file.name}
                   className={cn(
                     "flex items-center gap-1.5 truncate rounded-sm px-1 py-0.5",
-                    file.active && "bg-[var(--ember)]/10 text-[var(--ember-soft)]",
+                    file.active && "bg-[var(--steel)]/10 text-[var(--steel-soft)]",
                   )}
                   style={{ paddingLeft: `${4 + file.indent * 9}px` }}
                 >
                   <span
                     className={cn(
                       "size-1 shrink-0 rounded-[1px]",
-                      file.active ? "bg-[var(--ember)]" : "bg-[#55534e]",
+                      file.active ? "bg-[var(--steel)]" : "bg-[#525a67]",
                     )}
                   />
                   {file.name}
@@ -588,7 +588,7 @@ function StudioSchematic() {
               {[
                 [0, 44, "#77746d"],
                 [12, 62, "#c7c4bd"],
-                [12, 48, "#ff7a45"],
+                [12, 48, "#a4c1e6"],
                 [24, 56, "#9b9891"],
                 [24, 36, "#77746d"],
                 [12, 52, "#c7c4bd"],
@@ -611,18 +611,18 @@ function StudioSchematic() {
             </div>
             <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 border border-[var(--line)] bg-[#090909] px-2 py-1.5">
               <span className="truncate font-mono text-[8px] text-[#9b9891]">
-                <span className="text-[var(--ember)]">›</span> command panel
+                <span className="text-[var(--steel)]">›</span> command panel
               </span>
-              <span className="sch-blink run h-2.5 w-[4px] bg-[var(--ember)]" />
+              <span className="sch-blink run h-2.5 w-[4px] bg-[var(--steel)]" />
             </div>
-            <span className="sch-scan run pointer-events-none absolute inset-x-0 top-6 h-10 bg-gradient-to-b from-transparent via-[var(--ember)]/8 to-transparent" />
+            <span className="sch-scan run pointer-events-none absolute inset-x-0 top-6 h-10 bg-gradient-to-b from-transparent via-[var(--steel)]/8 to-transparent" />
           </div>
 
           {/* Agent chat */}
           <div className="p-2 sm:p-2.5">
             <div className="flex items-center justify-between">
               <Label>Agent</Label>
-              <span className="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.1em] text-[#8e8b84]">
+              <span className="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.1em] text-[#8a919e]">
                 <span className="status-dot" aria-hidden="true" />
                 ready
               </span>
@@ -634,7 +634,7 @@ function StudioSchematic() {
                   className="border border-[var(--line)] bg-white/[0.025] px-1 py-1 text-center font-mono text-[7px] uppercase tracking-[0.06em] text-[#b8b5ae]"
                 >
                   {control}
-                  <span className="mx-auto mt-1 block h-0.5 w-3/5 bg-[var(--ember)]/70" />
+                  <span className="mx-auto mt-1 block h-0.5 w-3/5 bg-[var(--steel)]/70" />
                 </div>
               ))}
             </div>
@@ -643,16 +643,16 @@ function StudioSchematic() {
                 <span className="block h-1 w-11/12 bg-white/20" />
                 <span className="mt-1.5 block h-1 w-3/5 bg-white/10" />
               </div>
-              <div className="w-[92%] rounded-md rounded-bl-sm border border-[var(--ember)]/25 bg-[var(--ember)]/[0.07] p-2">
-                <span className="block h-1 w-full bg-[var(--ember)]/40" />
-                <span className="mt-1.5 block h-1 w-4/5 bg-[var(--ember)]/25" />
-                <span className="mt-1.5 block h-1 w-2/3 bg-[var(--ember)]/15" />
-                <span className="sch-blink run mt-2 block h-2 w-[4px] bg-[var(--ember)]" />
+              <div className="w-[92%] rounded-md rounded-bl-sm border border-[var(--steel)]/25 bg-[var(--steel)]/[0.07] p-2">
+                <span className="block h-1 w-full bg-[var(--steel)]/40" />
+                <span className="mt-1.5 block h-1 w-4/5 bg-[var(--steel)]/25" />
+                <span className="mt-1.5 block h-1 w-2/3 bg-[var(--steel)]/15" />
+                <span className="sch-blink run mt-2 block h-2 w-[4px] bg-[var(--steel)]" />
               </div>
             </div>
             <div className="mt-2.5 flex items-center gap-1.5 border-t border-[var(--line)] pt-2 font-mono text-[7px] uppercase tracking-[0.1em] text-[#8f8c85]">
               <span>Side chat</span>
-              <span className="text-[var(--ember)]">·</span>
+              <span className="text-[var(--steel)]">·</span>
               <span>OpenCode CLI</span>
             </div>
           </div>
@@ -712,8 +712,8 @@ function NeuralSchematic() {
           >
             <defs>
               <radialGradient id="neuron-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#ff4d1c" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#ff4d1c" stopOpacity="0" />
+                <stop offset="0%" stopColor="#7fa7db" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#7fa7db" stopOpacity="0" />
               </radialGradient>
             </defs>
             {edges.map((edge, index) => (
@@ -723,7 +723,7 @@ function NeuralSchematic() {
                 y1={edge.y1}
                 x2={edge.x2}
                 y2={edge.y2}
-                stroke={edge.hot ? "#ff6a33" : "#5a5853"}
+                stroke={edge.hot ? "#7fa7db" : "#525b6a"}
                 strokeOpacity={edge.hot ? 0.85 : 0.32}
                 strokeWidth={edge.hot ? 1.2 : 0.8}
                 strokeDasharray={edge.hot ? "4 5" : undefined}
@@ -744,7 +744,7 @@ function NeuralSchematic() {
                       cy={y}
                       r={hot ? 6 : 4.3}
                       fill={hot ? "#ffb28c" : "#77746d"}
-                      stroke={hot ? "#ff4d1c" : "#2e2d2a"}
+                      stroke={hot ? "#7fa7db" : "#262c36"}
                       strokeWidth="1.6"
                     />
                   </g>
@@ -769,9 +769,9 @@ function NeuralSchematic() {
               </span>
             </div>
             <p className="mt-2 font-display text-[clamp(1.55rem,3vw,2.05rem)] font-bold leading-none tracking-[-0.03em] text-[var(--ink)]">
-              0.98 <span className="text-[var(--ember)]">± 0.01</span>
+              0.98 <span className="text-[var(--steel)]">± 0.01</span>
             </p>
-            <p className="mt-1.5 font-mono text-[8px] uppercase leading-relaxed tracking-[0.1em] text-[#8e8b84]">
+            <p className="mt-1.5 font-mono text-[8px] uppercase leading-relaxed tracking-[0.1em] text-[#8a919e]">
               16 words · deep feedback
             </p>
             <svg viewBox="0 0 220 64" className="mt-2 h-auto w-full" aria-hidden="true">
@@ -780,12 +780,12 @@ function NeuralSchematic() {
               <path
                 d="M8 54 C 44 52, 62 30, 96 22 C 126 15, 150 18, 212 15"
                 fill="none"
-                stroke="#ff5a24"
+                stroke="#7fa7db"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
               <circle cx="212" cy="15" r="3" fill="#ffd4bd" className="run sch-pulse" />
-              <text x="8" y="11" fill="#8e8b84" fontSize="7" fontFamily="var(--font-geist-mono), monospace" letterSpacing="1.1">
+              <text x="8" y="11" fill="#8a919e" fontSize="7" fontFamily="var(--font-geist-mono), monospace" letterSpacing="1.1">
                 0.99 READOUT CEILING
               </text>
             </svg>
@@ -794,14 +794,14 @@ function NeuralSchematic() {
             <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-[#9b9891]">
               Homeostatic · reward-modulated STDP
             </span>
-            <span className="size-1.5 shrink-0 rounded-full bg-[var(--ember)]" />
+            <span className="size-1.5 shrink-0 rounded-full bg-[var(--steel)]" />
           </div>
         </div>
       </div>
 
       <div className="relative z-10 mt-3 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-2.5 font-mono text-[8px] uppercase tracking-[0.12em] text-[#8f8c85]">
         <span>Sparse · event-driven · measured</span>
-        <span className="hidden text-[var(--ember-soft)] sm:inline">Failure modes documented</span>
+        <span className="hidden text-[var(--steel-soft)] sm:inline">Failure modes documented</span>
       </div>
     </div>
   );
@@ -840,7 +840,7 @@ export function ProjectSchematic({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 80% at 68% 40%, rgba(255,77,28,0.08), transparent 62%)",
+            "radial-gradient(ellipse 70% 80% at 68% 40%, rgba(127,167,219,0.08), transparent 62%)",
         }}
       />
       <Component />
