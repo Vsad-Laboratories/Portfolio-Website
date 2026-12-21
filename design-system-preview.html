@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VsadLabs Design System Preview</title>
+  <link rel="stylesheet" href="/src/app/design-system.css">
+  <style>
+    body {
+      background: var(--color-bg-base);
+      padding: 2rem;
+      color: var(--color-text-primary);
+    }
+    .preview-section {
+      margin-bottom: 4rem;
+      padding: 2rem;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-xl);
+    }
+    .preview-title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      margin-bottom: 1rem;
+      color: var(--color-accent);
+    }
+    .preview-code {
+      background: var(--color-bg-elevated);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <h1 style="font-family: var(--font-display); font-size: var(--text-5xl); margin-bottom: 2rem;">
+      VsadLabs Design System
+    </h1>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Typography Scale</h2>
+      <div style="display: grid; gap: 0.5rem; margin-bottom: 1rem;">
+        <h1 style="font-family: var(--font-display); font-size: var(--text-7xl); line-height: var(--leading-tight);">
+          H1: 4.92rem (7xl)
+        </h1>
+        <h2 style="font-family: var(--font-display); font-size: var(--text-5xl); line-height: var(--leading-tight);">
+          H2: 3.24rem (5xl)
+        </h2>
+        <h3 style="font-family: var(--font-display); font-size: var(--text-3xl); line-height: var(--leading-tight);">
+          H3: 1.97rem (3xl)
+        </h3>
+        <p style="font-size: var(--text-base); line-height: var(--leading-relaxed);">
+          Body: 1rem (base)
+        </p>
+        <p style="font-size: var(--text-sm); line-height: var(--leading-normal);">
+          Body Small: 0.91rem (sm)
+        </p>
+        <code style="font-family: var(--font-mono); font-size: var(--text-xs);">
+          Mono: 0.79rem (xs)
+        </code>
+      </div>
+      <div class="preview-code">
+        @theme inline {
+          --font-display: var(--font-archivo), ui-serif, Georgia, serif;
+          --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+          --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+          --text-xs: 0.75rem;
+          --text-sm: 0.875rem;
+          --text-base: 1rem;
+          --text-lg: 1.125rem;
+          --text-xl: 1.25rem;
+          --text-2xl: 1.5rem;
+          --text-3xl: 1.875rem;
+          --text-4xl: 2.25rem;
+          --text-5xl: 3rem;
+          --text-6xl: 3.75rem;
+          --text-7xl: 4.5rem;
+
+          --leading-none: 1;
+          --leading-tight: 1.1;
+          --leading-snug: 1.25;
+          --leading-normal: 1.4;
+          --leading-relaxed: 1.6;
+          --leading-loose: 2;
+
+          --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+          --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+          --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+          --duration-fast: 150ms;
+          --duration-base: 250ms;
+          --duration-slow: 350ms;
+          --duration-slower: 500ms;
+        }
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Color System</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+        <div style="background: var(--color-bg-base); padding: 1rem; border-radius: var(--radius-md);">
+          <div style="height: 100px; background: var(--color-bg-base); border-radius: var(--radius-sm); margin-bottom: 0.5rem;"></div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs);">--color-bg-base: #050607</div>
+        </div>
+        <div style="background: var(--color-bg-elevated); padding: 1rem; border-radius: var(--radius-md);">
+          <div style="height: 100px; background: var(--color-bg-elevated); border-radius: var(--radius-sm); margin-bottom: 0.5rem;"></div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs);">--color-bg-elevated: #090b0d</div>
+        </div>
+        <div style="background: var(--color-bg-surface); padding: 1rem; border-radius: var(--radius-md);">
+          <div style="height: 100px; background: var(--color-bg-surface); border-radius: var(--radius-sm); margin-bottom: 0.5rem;"></div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs);">--color-bg-surface: #0d1012</div>
+        </div>
+        <div style="background: var(--color-text-primary); padding: 1rem; border-radius: var(--radius-md);">
+          <div style="height: 100px; background: var(--color-text-primary); border-radius: var(--radius-sm); margin-bottom: 0.5rem;"></div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs);">--color-text-primary: #f3f1ea</div>
+        </div>
+        <div style="background: var(--color-accent); padding: 1rem; border-radius: var(--radius-md);">
+          <div style="height: 100px; background: var(--color-accent); border-radius: var(--radius-sm); margin-bottom: 0.5rem;"></div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs);">--color-accent: #9edfc5</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Buttons</h2>
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <button class="btn btn-primary">
+          Primary Button
+        </button>
+        <button class="btn btn-secondary">
+          Secondary Button
+        </button>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Cards</h2>
+      <div class="card">
+        <h3 style="font-family: var(--font-display); font-size: var(--text-xl); margin-bottom: 0.5rem;">
+          Card Title
+        </h3>
+        <p style="margin-bottom: 1rem;">
+          This is a card with proper spacing, typography, and hover effects. It demonstrates the design system in action.
+        </p>
+        <button class="btn btn-secondary btn-sm">
+          Learn More
+        </button>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Layout Grids</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-family: var(--font-display); font-size: var(--text-xl); margin-bottom: 0.5rem;">
+            Column 1
+          </h3>
+          <p>
+            Grid layout with proper spacing and alignment.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="font-family: var(--font-display); font-size: var(--text-xl); margin-bottom: 0.5rem;">
+            Column 2
+          </h3>
+          <p>
+            Grid layout with proper spacing and alignment.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Spacing Scale</h2>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <div style="width: 4px; height: 4px; background: var(--color-accent);" title="--space-1"></div>
+        <div style="width: 8px; height: 8px; background: var(--color-accent);" title="--space-2"></div>
+        <div style="width: 12px; height: 12px; background: var(--color-accent);" title="--space-3"></div>
+        <div style="width: 16px; height: 16px; background: var(--color-accent);" title="--space-4"></div>
+        <div style="width: 20px; height: 20px; background: var(--color-accent);" title="--space-5"></div>
+        <div style="width: 24px; height: 24px; background: var(--color-accent);" title="--space-6"></div>
+        <div style="width: 32px; height: 32px; background: var(--color-accent);" title="--space-8"></div>
+        <div style="width: 40px; height: 40px; background: var(--color-accent);" title="--space-10"></div>
+        <div style="width: 48px; height: 48px; background: var(--color-accent);" title="--space-12"></div>
+        <div style="width: 64px; height: 64px; background: var(--color-accent);" title="--space-16"></div>
+        <div style="width: 80px; height: 80px; background: var(--color-accent);" title="--space-20"></div>
+        <div style="width: 96px; height: 96px; background: var(--color-accent);" title="--space-24"></div>
+        <div style="width: 128px; height: 128px; background: var(--color-accent);" title="--space-32"></div>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Border Radius</h2>
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <div style="width: 64px; height: 64px; background: var(--color-bg-elevated); border-radius: var(--radius-sm);"></div>
+        <div style="width: 64px; height: 64px; background: var(--color-bg-elevated); border-radius: var(--radius-md);"></div>
+        <div style="width: 64px; height: 64px; background: var(--color-bg-elevated); border-radius: var(--radius-lg);"></div>
+        <div style="width: 64px; height: 64px; background: var(--color-bg-elevated); border-radius: var(--radius-xl);"></div>
+        <div style="width: 64px; height: 64px; background: var(--color-bg-elevated); border-radius: var(--radius-2xl);"></div>
+        <div style="width: 64px; height: 64px; background: var(--color-bg-elevated); border-radius: var(--radius-full);"></div>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Animations</h2>
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <button
+          style="animation: fadeInUp 0.5s ease-out forwards;"
+          class="btn btn-primary"
+        >
+          Fade In Up
+        </button>
+        <button
+          style="animation: fadeIn 0.5s ease-out forwards;"
+          class="btn btn-secondary"
+        >
+          Fade In
+        </button>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Easing Curves</h2>
+      <div style="display: flex; gap: 2rem; align-items: center;">
+        <div style="flex: 1;">
+          <div style="height: 20px; background: var(--color-bg-elevated); position: relative;">
+            <div style="width: 100px; height: 100%; background: var(--color-accent); animation: slideInRight 0.5s ease-out forwards;"></div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.5rem;">ease-out</div>
+        </div>
+        <div style="flex: 1;">
+          <div style="height: 20px; background: var(--color-bg-elevated); position: relative;">
+            <div style="width: 100px; height: 100%; background: var(--color-accent); animation: slideInRight 0.5s ease-soft forwards;"></div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.5rem;">ease-soft</div>
+        </div>
+        <div style="flex: 1;">
+          <div style="height: 20px; background: var(--color-bg-elevated); position: relative;">
+            <div style="width: 100px; height: 100%; background: var(--color-accent); animation: slideInRight 0.5s ease-bounce forwards;"></div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.5rem;">ease-bounce</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <h2 class="preview-title">Reduced Motion</h2>
+      <p style="margin-bottom: 1rem;">
+        This text will be styled with proper typography scale. Test with system preference:
+        <code style="background: var(--color-bg-elevated); padding: 0.25rem 0.5rem; border-radius: var(--radius-sm);">prefers-reduced-motion</code>
+      </p>
+      <p class="body">
+        Body text with proper line-height and color. This demonstrates the typography system with semantic names.
+      </p>
+      <p class="body-sm">
+        Small body text for captions and secondary information. Shows proper font size and weight hierarchy.
+      </p>
+      <p class="body-large">
+        Large body text for emphasis and important information. Demonstrates the larger text scale.
+      </p>
+      <code class="mono">
+        Mono text for code, technical terms, and monospaced content. Shows the monospace font stack.
+      </code>
+    </section>
+  </div>
+</body>
+</html>

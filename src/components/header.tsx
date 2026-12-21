@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, MenuIcon } from "lucide-react";
+import { ArrowUpRight, MenuIcon, X } from "lucide-react";
 import { useLenis } from "lenis/react";
 
 import { BrandGlyph } from "@/components/brand-glyph";
@@ -86,6 +86,8 @@ export function Header() {
           scrolled && "is-scrolled",
           "transition-colors",
           "duration-300",
+          "border-b",
+          "border-t",
         )}
       >
         <div className="wrap site-header-inner">
@@ -93,9 +95,17 @@ export function Header() {
             href="#top"
             className="wordmark"
             aria-label="VsadLabs — back to top"
+            style={{
+              fontFamily: '"Archivo", system-ui, sans-serif',
+              fontWeight: 600,
+              letterSpacing: "-0.02em",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
           >
             <BrandGlyph className="wordmark-mark" />
-            VsadLabs
+            <span style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>VsadLabs</span>
           </a>
 
           <nav
@@ -147,7 +157,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               className={cn(
@@ -157,7 +167,7 @@ export function Header() {
                 "duration-200",
               )}
             >
-              <MenuIcon className="size-4" aria-hidden="true" />
+              {menuOpen ? <X className="size-4" aria-hidden="true" /> : <MenuIcon className="size-4" aria-hidden="true" />}
             </button>
           </div>
         </div>

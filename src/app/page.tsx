@@ -2,7 +2,8 @@ import { ApproachSection } from "@/components/approach";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
-import { SignalsSection } from "@/components/signals";
+import { WhoAmISection } from "@/components/whoami";
+import { ContributionSection } from "@/components/signals";
 import { SiteEffects } from "@/components/site-effects";
 import { WorkSection } from "@/components/work";
 
@@ -18,8 +19,9 @@ export default function HomePage() {
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
+        <WhoAmISection />
         <WorkSection />
-        <SignalsSection />
+        <ContributionSection />
         <ApproachSection />
       </main>
       <Footer />

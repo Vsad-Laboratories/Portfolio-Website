@@ -64,8 +64,9 @@ export const socialLinks: DirectoryLink[] = [
 export const allLinks = [...developerLinks, ...socialLinks];
 
 export const navItems = [
+  { id: "who-am-i", label: "Who am I" },
   { id: "work", label: "Work" },
-  { id: "signals", label: "Signals" },
+  { id: "contribution", label: "Contribution" },
   { id: "approach", label: "Approach" },
 ] as const;
 

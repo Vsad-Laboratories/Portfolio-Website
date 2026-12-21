@@ -236,9 +236,8 @@ export function WorkSection() {
             data-reveal
             style={{ "--reveal-delay": "80ms" } as CSSProperties}
           >
-            <p className="body-copy">
-              Six builds from a catalogue of {projects.length} — compilers and neural systems,
-              security tooling and desktop software. Open any row for the full dossier.
+            <p className="body-copy" style={{ display: "none" }} aria-hidden="true">
+              
             </p>
             <button
               type="button"

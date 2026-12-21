@@ -39,14 +39,12 @@ export function Hero() {
             Independent R&amp;D lab
           </p>
 
-          <h1 className="hero-title">
-            <span className="hero-line">
+          <h1 className="hero-title" style={{ fontFamily: '"Archivo", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+            <span className="hero-line" style={{ fontWeight: 600, fontSize: 'clamp(3rem, 8vw, 6rem)' }}>
               <span style={delay(90)}>Hard parts,</span>
             </span>
-            <span className="hero-line">
-              <span style={delay(190)}>
-                built right<span className="dot">.</span>
-              </span>
+            <span className="hero-line" style={{ fontWeight: 500, fontSize: 'clamp(3rem, 8vw, 6rem)', color: 'var(--color-text-primary)' }}>
+              built right<span className="dot">.</span>
             </span>
           </h1>
 
@@ -57,7 +55,7 @@ export function Hero() {
 
           <div className="hero-actions hero-fade" style={delay(400)}>
             <Magnetic>
-              <a href="#work" className="btn btn-solid btn-lg" data-cursor="EXPLORE">
+              <a href="#work" className="btn btn-primary" data-cursor="EXPLORE" role="button" aria-label="View selected work">
                 Selected work
                 <ArrowDown className="btn-arrow btn-arrow-down size-4" aria-hidden="true" />
               </a>
@@ -65,8 +63,9 @@ export function Hero() {
             <Magnetic strength={0.14}>
               <a
                 href={mailtoHref("Hard problem for VsadLabs")}
-                className="btn btn-outline btn-lg"
+                className="btn btn-secondary"
                 data-cursor="MAIL"
+                aria-label="Start a conversation with VsadLabs"
               >
                 Start a conversation
                 <ArrowUpRight className="btn-arrow size-4" aria-hidden="true" />

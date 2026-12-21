@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, type CSSProperties } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 import { BrandIcon } from "@/components/brand-icon";
@@ -76,137 +76,164 @@ export function Footer() {
   }, []);
 
   return (
-    <footer id="contact" className="site-footer">
+    <footer id="contact" className="site-footer" role="contentinfo">
       <div className="wrap">
-        <div className="contact-grid">
-          <div data-reveal>
-            <p className="eyebrow">Contact</p>
-            <h2 className="contact-title">
-              Have a hard problem<span className="dot">?</span>
-            </h2>
-            <p className="contact-copy">
-              Direct line only — no forms, no tracking, no noise. Email works best for technical
-              inquiries or private build walkthroughs.
-            </p>
-            <div className="contact-actions">
-              <a
-                href={mailtoHref("Hard problem for VsadLabs")}
-                className="btn btn-solid btn-lg"
-                data-cursor="MAIL"
-              >
-                {profile.email}
-                <ArrowUpRight className="btn-arrow size-4" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="btn btn-outline btn-lg"
-                data-cursor="COPY"
-              >
-                {copied ? (
-                  <>
-                    <Check className="size-4 text-[var(--accent)]" aria-hidden="true" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-4" aria-hidden="true" />
-                    Copy email
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div
-            className="directory-grid"
-            data-reveal
-            style={{ "--reveal-delay": "100ms" } as CSSProperties}
-          >
-            <div className="directory-col">
-              <p className="directory-group-title">Developer</p>
-              <div className="directory-stack">
-                {developerLinks.map((link) => (
-                  <LinkCard key={link.key} link={link} />
-                ))}
+        {/* Main footer section with visual separator */}
+        <div className="footer-main">
+          <div className="contact-grid">
+            <div data-reveal>
+              <p className="footer-section-eyebrow">Contact</p>
+              <h2 className="footer-section-title">
+                Have a hard problem<span className="dot">?</span>
+              </h2>
+              <p className="footer-section-copy">
+                Direct line only — no forms, no tracking, no noise. Email works best for
+                technical inquiries or private build walkthroughs.
+              </p>
+              <div className="contact-actions">
+                <a
+                  href={mailtoHref("Hard problem for VsadLabs")}
+                  className="btn btn-solid btn-lg"
+                  data-cursor="MAIL"
+                >
+                  {profile.email}
+                  <ArrowUpRight className="btn-arrow size-4" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="btn btn-outline btn-lg"
+                  data-cursor="COPY"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="size-4 text-[var(--accent)]" aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-4" aria-hidden="true" />
+                      Copy email
+                    </>
+                  )}
+                </button>
               </div>
             </div>
-            <div className="directory-col">
-              <p className="directory-group-title">Social</p>
-              <div className="directory-stack">
-                {socialLinks.map((link) => (
-                  <LinkCard key={link.key} link={link} />
-                ))}
+
+            <div
+              className="directory-grid"
+              data-reveal
+              style={{ "--reveal-delay": "100ms" } as CSSProperties}
+            >
+              <div className="footer-nav-col">
+                <p className="footer-nav-group-title">Developer</p>
+                <div className="footer-nav-stack">
+                  {developerLinks.map((link) => (
+                    <LinkCard key={link.key} link={link} />
+                  ))}
+                </div>
+              </div>
+              <div className="footer-nav-col">
+                <p className="footer-nav-group-title">Social</p>
+                <div className="footer-nav-stack">
+                  {socialLinks.map((link) => (
+                    <LinkCard key={link.key} link={link} />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Dedicated bottom section */}
-      <div className="site-footer-bottom">
-        <div className="wrap">
-          <div className="footer-grid">
-            <div className="footer-col">
-              <h4 className="footer-col-title">VsadLabs</h4>
-              <p className="footer-col-desc">
-                Independent R&D lab of VSAD — Vortex Systems and Defenses. Compilers, neural
-                systems, security software, and desktop tools, built end to end.
-              </p>
+        {/* Footer divider */}
+        <div className="footer-divider">
+          <hr className="footer-divider-line" />
+        </div>
+
+        {/* Bottom footer section */}
+        <div className="site-footer-bottom">
+          <div className="wrap">
+            <div className="footer-bottom-grid">
+              <div className="footer-bottom-col">
+                <h4 className="footer-bottom-title">VsadLabs</h4>
+                <p className="footer-bottom-desc">
+                  Independent R&amp;D lab of VSAD — Vortex Systems and Defenses. Compilers, neural
+                  systems, security software, and desktop tools, built end to end.
+                </p>
+              </div>
+
+              <div className="footer-bottom-col">
+                <h4 className="footer-bottom-title">Sections</h4>
+                <ul className="footer-bottom-links">
+                  <li>
+                    <a href="#top" className="footer-bottom-link">
+                      Home
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#work" className="footer-bottom-link">
+                      Work
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#contribution" className="footer-bottom-link">
+                      Contribution
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#approach" className="footer-bottom-link">
+                      Approach
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#contact" className="footer-bottom-link">
+                      Contact
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="footer-bottom-col">
+                <h4 className="footer-bottom-title">Legal</h4>
+                <ul className="footer-bottom-links">
+                  <li>
+                    <a href="#top" className="footer-bottom-link">
+                      Back to top
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/Vsad-Laboratories"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer-bottom-link"
+                    >
+                      GitHub
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://x.com/VsadTech"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer-bottom-link"
+                    >
+                      X
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://www.youtube.com/@thevsad"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer-bottom-link"
+                    >
+                      YouTube
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
-
-            <div className="footer-col">
-              <h4 className="footer-col-title">Sections</h4>
-              <ul className="footer-col-links">
-                <li>
-                  <a href="#top" className="footer-link">
-                    Home
-                  </a>
-                </li>
-                <li>
-                  <a href="#work" className="footer-link">
-                    Work
-                  </a>
-                </li>
-                <li>
-                  <a href="#contribution" className="footer-link">
-                    Contribution
-                  </a>
-                </li>
-                <li>
-                  <a href="#approach" className="footer-link">
-                    Approach
-                  </a>
-                </li>
-                <li>
-                  <a href="#contact" className="footer-link">
-                    Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="footer-col">
-              <h4 className="footer-col-title">Legal</h4>
-              <ul className="footer-col-links">
-                <li>
-                  <a href="#top" className="footer-link">
-                    Back to top
-                  </a>
-                </li>
-                {/* 404 page would be linked here */}
-              </ul>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <p>
-              © {year} VsadLabs · {profile.legalName}
-            </p>
-            <a href="#top" className="back-to-top" data-cursor="TOP">
-              Back to top
-              <ArrowUp className="size-3.5" aria-hidden="true" />
-            </a>
           </div>
         </div>
       </div>
