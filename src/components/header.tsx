@@ -21,7 +21,6 @@ const SECTION_IDS = ["top", ...navItems.map((item) => item.id)];
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("top");
-  const [progress, setProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const frame = useRef(0);
   const lenis = useLenis();
@@ -30,10 +29,7 @@ export function Header() {
     const update = () => {
       frame.current = 0;
       const scrollY = window.scrollY;
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
       setScrolled(scrollY > 24);
-      setProgress(Math.min(1, Math.max(0, scrollY / max)));
 
       const probe = window.innerHeight * 0.38;
       let current = "top";
@@ -84,20 +80,46 @@ export function Header() {
 
   return (
     <>
-      <header className={cn("site-header", scrolled && "is-scrolled")}>
+      <header
+        className={cn(
+          "site-header",
+          scrolled && "is-scrolled",
+          "transition-colors",
+          "duration-300",
+        )}
+      >
         <div className="wrap site-header-inner">
-          <a href="#top" className="wordmark" aria-label="VsadLabs — back to top">
+          <a
+            href="#top"
+            className="wordmark"
+            aria-label="VsadLabs — back to top"
+          >
             <BrandGlyph className="wordmark-mark" />
             VsadLabs
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+          <nav
+            aria-label="Primary"
+            className={cn(
+              "hidden",
+              "items-center",
+              "gap-8",
+              "md:flex",
+              "transition-all",
+              "duration-200",
+            )}
+          >
             {navItems.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 aria-current={active === item.id ? "location" : undefined}
-                className="nav-link"
+                className={cn(
+                  "nav-link",
+                  "transition-colors",
+                  "duration-200",
+                  active === item.id ? "text-[var(--accent)]" : "",
+                )}
               >
                 {item.label}
               </a>
@@ -107,7 +129,16 @@ export function Header() {
           <div className="flex items-center gap-2">
             <a
               href="#contact"
-              className="btn btn-solid btn-sm hidden sm:inline-flex"
+              className={cn(
+                "btn",
+                "btn-solid",
+                "btn-sm",
+                "hidden",
+                "sm:inline-flex",
+                "transition-colors",
+                "duration-200",
+                "hover:text-[var(--accent)]",
+              )}
               data-cursor="MAIL"
             >
               Contact
@@ -119,21 +150,17 @@ export function Header() {
               aria-label="Open menu"
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
-              className="menu-button md:hidden"
+              className={cn(
+                "menu-button",
+                "md:hidden",
+                "transition-transform",
+                "duration-200",
+              )}
             >
               <MenuIcon className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
-
-        <span
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-[var(--accent)]"
-          style={{
-            transform: `scaleX(${progress})`,
-            opacity: progress > 0.01 ? 1 : 0,
-          }}
-          aria-hidden="true"
-        />
       </header>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -141,7 +168,14 @@ export function Header() {
           id="mobile-nav"
           side="right"
           closeLabel="Close menu"
-          className="mobile-nav w-[min(92vw,380px)] gap-0 p-0"
+          className={cn(
+            "mobile-nav",
+            "w-[min(92vw,380px)]",
+            "gap-0",
+            "p-0",
+            "border-y",
+            "border-[var(--line)]",
+          )}
         >
           <SheetTitle className="sr-only">Site navigation</SheetTitle>
           <SheetDescription className="sr-only">
@@ -165,7 +199,12 @@ export function Header() {
                       event.preventDefault();
                       closeMenuAndScroll(item.id);
                     }}
-                    className="mobile-nav-link"
+                    className={cn(
+                      "mobile-nav-link",
+                      "transition-colors",
+                      "duration-200",
+                      "hover:text-[var(--paper)]",
+                    )}
                   >
                     {item.label}
                     <ArrowUpRight
@@ -182,10 +221,20 @@ export function Header() {
                     event.preventDefault();
                     closeMenuAndScroll("contact");
                   }}
-                  className="mobile-nav-link"
+                  className={cn(
+                    "mobile-nav-link",
+                    "transition-colors",
+                    "duration-200",
+                    "border-t",
+                    "border-[var(--line)]",
+                    "pt-4",
+                  )}
                 >
                   Contact
-                  <ArrowUpRight className="size-5 text-[var(--accent)]" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="size-5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
                 </a>
               </SheetClose>
             </nav>
@@ -199,7 +248,18 @@ export function Header() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 py-1.5 text-[0.88rem] text-[var(--paper-dim)] transition-colors hover:text-[var(--paper)]"
+                    className={cn(
+                      "flex",
+                      "items-center",
+                      "justify-between",
+                      "gap-3",
+                      "py-1.5",
+                      "text-[0.88rem]",
+                      "text-[var(--paper-dim)]",
+                      "transition-colors",
+                      "duration-200",
+                      "hover:text-[var(--paper)]",
+                    )}
                   >
                     <span className="inline-flex items-center gap-2.5">
                       <BrandIcon name={link.key} className="size-3.5" />
@@ -212,7 +272,19 @@ export function Header() {
               </div>
               <a
                 href={mailtoHref("Inquiry for VsadLabs")}
-                className="mt-5 inline-block break-all text-[0.86rem] text-[var(--paper)] underline decoration-[var(--line-strong)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                className={cn(
+                  "mt-5",
+                  "inline-block",
+                  "break-all",
+                  "text-[0.86rem]",
+                  "text-[var(--paper)]",
+                  "underline",
+                  "underline-offset-4",
+                  "underline-decoration-[var(--line-strong)]",
+                  "transition-colors",
+                  "duration-200",
+                  "hover:underline-decoration-[var(--accent)]",
+                )}
               >
                 {profile.email}
               </a>

@@ -81,23 +81,6 @@ export function Hero() {
           </div>
         </motion.div>
       </div>
-
-      <div className="wrap hero-foot">
-        <a href="#work" className="scroll-cue">
-          <span className="scroll-cue-track" aria-hidden="true" />
-          Scroll to explore
-        </a>
-        <span className="stage-hint">
-          <span>
-            <span className="stage-hint-dot" aria-hidden="true" />
-            Drag to rotate
-          </span>
-          <span>
-            <span className="stage-hint-dot" aria-hidden="true" />
-            Click to pulse
-          </span>
-        </span>
-      </div>
     </section>
   );
 }

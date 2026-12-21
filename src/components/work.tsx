@@ -166,7 +166,7 @@ export function WorkSection() {
           if (slug) setScrollSlug(slug);
         }
       },
-      { rootMargin: "-44% 0px -44% 0px", threshold: 0 },
+      { rootMargin: "0px 0px -80% 0px", threshold: 0 },
     );
     rows.forEach((row) => observer.observe(row));
     return () => observer.disconnect();
@@ -292,49 +292,50 @@ export function WorkSection() {
               );
             })}
           </div>
-
-          {activeProject && (
-            <button
-              type="button"
-              className="work-preview"
-              onClick={() => openDossier(activeProject)}
-              data-cursor="OPEN"
-            >
-              <span className="work-preview-visual">
-                {featuredProjects.map((project) => (
-                  <span
-                    key={project.slug}
-                    className="work-preview-slide"
-                    data-active={activeProject.slug === project.slug ? "true" : "false"}
-                  >
-                    <ProjectVisual
-                      project={project}
-                      active={activeProject.slug === project.slug}
-                      scope={`preview-${project.slug}`}
-                    />
-                  </span>
-                ))}
-              </span>
-
-              <span className="work-preview-body preview-swap" key={activeProject.slug}>
-                <span className="work-preview-meta">
-                  {activeProject.category} · {activeProject.status}
-                </span>
-                <span className="work-preview-title">{activeProject.name}</span>
-                <span className="work-preview-copy">{activeProject.summary}</span>
-                <span className="work-preview-foot">
-                  <span className="work-preview-stack">
-                    {activeProject.stack.join(" / ")}
-                  </span>
-                  <span className="work-preview-more">
-                    View dossier
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </span>
-                </span>
-              </span>
-            </button>
-          )}
         </div>
+
+        {activeProject && (
+          <button
+            type="button"
+            className="work-preview"
+            onClick={() => openDossier(activeProject)}
+            data-cursor="OPEN"
+            aria-label={`Open dossier for ${activeProject.name}`}
+          >
+            <span className="work-preview-visual">
+              {featuredProjects.map((project) => (
+                <span
+                  key={project.slug}
+                  className="work-preview-slide"
+                  data-active={activeProject.slug === project.slug ? "true" : "false"}
+                >
+                  <ProjectVisual
+                    project={project}
+                    active={activeProject.slug === project.slug}
+                    scope={`preview-${project.slug}`}
+                  />
+                </span>
+              ))}
+            </span>
+
+            <span className="work-preview-body preview-swap" key={activeProject.slug}>
+              <span className="work-preview-meta">
+                {activeProject.category} · {activeProject.status}
+              </span>
+              <span className="work-preview-title">{activeProject.name}</span>
+              <span className="work-preview-copy">{activeProject.summary}</span>
+              <span className="work-preview-foot">
+                <span className="work-preview-stack">
+                  {activeProject.stack.join(" / ")}
+                </span>
+                <span className="work-preview-more">
+                  View dossier
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </span>
+              </span>
+            </span>
+          </button>
+        )}
 
         <div
           id="archive"
@@ -428,9 +429,9 @@ export function WorkSection() {
                       <span className="archive-row-main">
                         <span className="archive-row-name">{project.name}</span>
                         <span className="archive-row-cat">{project.category}</span>
+                        <span className="archive-row-tagline">{project.tagline}</span>
+                        <ArrowUpRight className="archive-row-arrow size-4" aria-hidden="true" />
                       </span>
-                      <span className="archive-row-tagline">{project.tagline}</span>
-                      <ArrowUpRight className="archive-row-arrow size-4" aria-hidden="true" />
                     </button>
                   ))}
                 </div>
