@@ -2,25 +2,25 @@
 
 The official portfolio of **VsadLabs** — the independent R&D lab behind **VSAD — Vortex Systems and Defenses**.
 
-**Live:** [vsad.vsad-pvt.workers.dev](https://vsad.vsad-pvt.workers.dev)
+**Live:** [vsad.vsad.workers.dev](https://vsad.vsad.workers.dev)
 
-Quiet precision on true black: bone white typography, muted steel blue accent (`#7FA7DB`), Instrument Serif + Geist + Geist Mono, a machined 3D gyroscope instrument with scroll-driven transformation and particle assembly, a live GitHub dashboard with baked fallback, and concise single-screen sections.
+A near-black deep-space field with ivory typography and a verdigris signal accent (`#9edfc5`). Archivo display type paired with Geist and Geist Mono, an interactive Three.js pulsar with misaligned dipole beams and magnetic field lines, scroll-synced project previews, and concise single-purpose sections.
 
 ## Sections
 
 | Section | Contents |
 | --- | --- |
-| **Hero** | Minimal serif headline, concise identity, actions, and the interactive **Precision Instrument** 3D centerpiece with scroll-linked particle morphing |
-| **Work** | Six featured builds in a 3×2 grid, dossier dialogs, and a collapsible searchable archive of all 38 builds |
-| **Signals** | Live public GitHub stats (cached with build-time snapshot fallback), repository cadence chart, language mix bar, domain breakdown, and recent public repositories |
-| **Approach** | Compact two-column capabilities accordion (Metal → Product) paired with the 6-step engineering loop and Owner/AI split |
-| **Contact / Footer** | Direct email with copy-to-clipboard toast, GitHub/X/YouTube links, index, and back-to-top |
+| **Hero** | Headline, concise identity, primary actions, and the interactive **pulsar**: drag to orbit, click to emit a pulse, scroll-linked camera, with a captured poster and vector fallback for mobile, reduced-motion, and no-WebGL visitors |
+| **Work** | Six featured builds in a scroll-synced list with sticky preview stage and animated SVG visuals, dossier dialogs, and a collapsible filterable/searchable archive of all 38 builds |
+| **Signals** | Public GitHub repository count and stars earned, live from the GitHub API with a verified build-time snapshot fallback |
+| **Approach** | Four capability areas and a four-step engineering method |
+| **Contact / Footer** | Direct email with copy-to-clipboard toast, developer and social link blocks, back-to-top |
 
 ## Stack
 
 - **Framework:** Next.js 16 (App Router, static export) · React 19 · TypeScript 5.9 strict
 - **Styling:** Tailwind CSS v4 with tokens in `src/app/globals.css`
-- **Typography:** Instrument Serif, Geist, Geist Mono via `next/font/google`
+- **Typography:** Archivo, Geist, Geist Mono via `next/font/google`
 - **3D & Motion:** Three.js 0.187, `@react-three/fiber`, Motion 15, Lenis smooth scroll
 - **UI:** Radix Dialog & Sheet, Lucide icons, Simple Icons, Sonner toasts
 - **Quality:** ESLint, `tsc --noEmit`, Playwright, `@axe-core/playwright`
@@ -41,7 +41,7 @@ Static export (`out/`) deployed to Cloudflare Workers Static Assets:
 
 - Config: `wrangler.jsonc` (`name: vsad`, `404-page` handling)
 - Headers: `public/_headers` (security headers, immutable `/_next/static/*`, 1-week image caching)
-- URL: `https://vsad.vsad-pvt.workers.dev`
+- URL: `https://vsad.vsad.workers.dev`
 
 ## Ownership
 

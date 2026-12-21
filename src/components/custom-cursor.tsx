@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Refined dot + lagging ring cursor with steel-blue interactive state and a
+ * Refined dot + lagging ring cursor with verdigris interactive state and a
  * subtle click ripple. Writes straight to DOM transforms to stay off React's
  * render cycle. Never activates on touch, reduced motion, or text inputs.
  */

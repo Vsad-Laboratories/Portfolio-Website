@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-function dossierButton(page: Page, name: string) {
-  return page.locator("#work article button").filter({ hasText: name }).first();
+function workRow(page: Page, name: string) {
+  return page.locator("#work .work-row").filter({ hasText: name }).first();
 }
 
 async function open(page: Page, path = "/") {
@@ -13,11 +13,11 @@ async function open(page: Page, path = "/") {
 test.describe("reduced motion baseline", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("home renders concise sections and calm metadata", async ({ page }) => {
+  test("home renders concise sections with a static pulsar poster", async ({ page }) => {
     const response = await open(page);
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/VsadLabs/);
-    await expect(page.locator("h1")).toContainText("Hard systems");
+    await expect(page.locator("h1")).toContainText("Hard parts");
     for (const id of ["top", "work", "signals", "approach", "contact"]) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
@@ -25,18 +25,25 @@ test.describe("reduced motion baseline", () => {
     for (const id of ["lab", "ask", "capabilities", "method"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
-    // No WebGL under reduced motion; poster fallback rendered
-    await expect(page.locator("canvas")).toHaveCount(0);
+    // No WebGL under reduced motion; captured poster fallback rendered
+    await expect(page.locator(".pulsar-canvas canvas")).toHaveCount(0);
+    await expect
+      .poll(() => page.locator(".pulsar-poster").evaluate((el) => getComputedStyle(el).opacity))
+      .toBe("1");
+    expect(
+      await page.locator(".pulsar-poster").evaluate((el) => (el as HTMLImageElement).naturalWidth),
+    ).toBeGreaterThan(0);
   });
 
-  test("featured card opens a dossier dialog and Escape closes it", async ({ page }) => {
+  test("featured row opens a dossier dialog and Escape closes it", async ({ page }) => {
     await open(page);
-    await dossierButton(page, "Sloter").click();
+    await workRow(page, "Sloter").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.locator("h2")).toHaveText(/sloter/i);
-    await expect(dialog.locator(".schematic")).toHaveCount(1);
+    await expect(dialog.locator(".project-visual")).toHaveCount(1);
     await expect(dialog).toContainText("Highlights");
+    await expect(dialog).toContainText("Stack");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -66,27 +73,25 @@ test.describe("reduced motion baseline", () => {
     await expect(status).toContainText(/showing 24 of 38/i);
   });
 
-  test("signals section renders real GitHub metrics and charts", async ({ page }) => {
+  test("signals section renders real GitHub metrics", async ({ page }) => {
     await open(page);
     const signals = page.locator("#signals");
-    await expect(signals).toContainText("Public repos");
-    await expect(signals).toContainText("Repository cadence");
-    await expect(signals).toContainText("Language mix");
-    await expect(signals).toContainText("Catalog domains");
-    await expect(signals).toContainText("Rust");
+    await expect(signals).toContainText("Public repositories");
+    await expect(signals).toContainText("Stars earned");
+    await expect(signals.locator(".stat")).toHaveCount(2);
+    await expect(signals.getByRole("link", { name: /@Vsad-Laboratories/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Vsad-Laboratories",
+    );
   });
 
-  test("approach accordion is single-open and toggles inert state", async ({ page }) => {
+  test("approach renders capabilities and the four-step method", async ({ page }) => {
     await open(page);
-    const metal = page.locator("#cap-trigger-metal");
-    const systems = page.locator("#cap-trigger-systems");
-
-    await expect(systems).toHaveAttribute("aria-expanded", "true");
-    await metal.click();
-    await expect(metal).toHaveAttribute("aria-expanded", "true");
-    await expect(systems).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#cap-panel-metal")).not.toHaveAttribute("inert", /.*/);
-    await expect(page.locator("#cap-panel-systems")).toHaveAttribute("inert", /.*/);
+    const approach = page.locator("#approach");
+    await expect(approach).toContainText("Method over noise");
+    await expect(approach.locator(".step")).toHaveCount(4);
+    await expect(approach.locator(".capability")).toHaveCount(4);
+    await expect(approach.locator("[aria-expanded]")).toHaveCount(0);
   });
 
   test("404 page is styled and routes home", async ({ page }) => {
@@ -95,7 +100,7 @@ test.describe("reduced motion baseline", () => {
     await expect(page.locator("h1")).toContainText(/lab/i);
     await page.getByRole("link", { name: /Return home/i }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator("h1")).toContainText("Hard systems");
+    await expect(page.locator("h1")).toContainText("Hard parts");
   });
 });
 
@@ -112,10 +117,29 @@ test.describe("motion enabled", () => {
     expect(clip).toBe("vsad.pvt@gmail.com");
   });
 
-  test("live 3D instrument mounts and floating header navigates smoothly", async ({ page }) => {
+  test("live 3D pulsar mounts, accepts drag, and header navigates smoothly", async ({ page }) => {
     test.setTimeout(90_000);
     await open(page);
-    await expect.poll(() => page.locator("canvas").count(), { timeout: 30_000 }).toBe(1);
+    await expect
+      .poll(() => page.locator(".pulsar-stage").getAttribute("data-live"), { timeout: 30_000 })
+      .toBe("true");
+    await expect.poll(() => page.locator(".pulsar-canvas canvas").count(), { timeout: 30_000 }).toBe(1);
+    await expect(page.locator('.pulsar-stage[role="img"]')).toHaveAttribute(
+      "aria-label",
+      /Interactive pulsar/i,
+    );
+
+    const box = await page.locator(".pulsar-stage").boundingBox();
+    expect(box).not.toBeNull();
+    const cx = box!.x + box!.width / 2;
+    const cy = box!.y + box!.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 70, cy - 24, { steps: 6 });
+    await expect(page.locator(".pulsar-stage")).toHaveAttribute("data-dragging", "true");
+    await page.mouse.up();
+    await expect(page.locator(".pulsar-stage")).toHaveAttribute("data-dragging", "false");
+
     await page.locator('nav[aria-label="Primary"] a[href="#signals"]').click();
     await expect
       .poll(
@@ -136,7 +160,7 @@ test.describe("mobile", () => {
 
   test("mobile navigation sheet and dossier fit viewport with zero overflow", async ({ page }) => {
     await open(page);
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator(".pulsar-canvas canvas")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.locator("#mobile-nav")).toBeVisible();
@@ -146,9 +170,10 @@ test.describe("mobile", () => {
       .poll(() => page.evaluate(() => Math.round(document.querySelector("#work")!.getBoundingClientRect().top)))
       .toBeLessThan(180);
 
-    await dossierButton(page, "Sloter").click();
+    await workRow(page, "Sloter").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    await page.waitForTimeout(450);
     const box = await dialog.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);

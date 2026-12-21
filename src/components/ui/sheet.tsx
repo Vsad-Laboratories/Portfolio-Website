@@ -10,10 +10,6 @@ function Sheet(props: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
-function SheetTrigger(props: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
-}
-
 function SheetClose(props: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
@@ -26,7 +22,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "fixed inset-0 z-[75] bg-black/75 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         className,
       )}
       {...props}
@@ -50,7 +46,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-[#050505] text-[var(--ink)] shadow-[0_0_100px_rgba(0,0,0,0.9)] transition duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
+          "fixed z-[80] flex flex-col bg-[#07090a] text-[var(--paper)] shadow-[0_0_100px_rgba(0,0,0,0.9)] duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           side === "right" &&
             "inset-y-0 right-0 h-full w-[min(92vw,420px)] border-l border-[var(--line-strong)] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
           side === "left" &&
@@ -64,8 +60,8 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full border border-[var(--line)] bg-white/[0.03] text-[#d5d8de] transition-colors hover:border-[var(--line-strong)] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--steel)]">
-          <XIcon className="size-5" aria-hidden="true" />
+        <SheetPrimitive.Close className="absolute top-4 right-4 z-10 inline-flex size-10 items-center justify-center rounded-full border border-[var(--line)] bg-white/[0.03] text-[var(--paper-dim)] transition-colors hover:border-[var(--line-strong)] hover:bg-white/[0.07] hover:text-[var(--paper)] focus-visible:outline-[var(--accent)]">
+          <XIcon className="size-4" aria-hidden="true" />
           <span className="sr-only">{closeLabel}</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
@@ -80,7 +76,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-display text-lg font-semibold", className)}
+      className={cn(className)}
       {...props}
     />
   );
@@ -93,10 +89,10 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-[var(--muted-ink)]", className)}
+      className={cn(className)}
       {...props}
     />
   );
 }
 
-export { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger };
+export { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle };

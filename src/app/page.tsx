@@ -11,7 +11,7 @@ export default function HomePage() {
     <SiteEffects>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[300] focus:inline-flex focus:min-h-10 focus:items-center focus:rounded-full focus:bg-[var(--bone)] focus:px-5 focus:text-sm focus:font-medium focus:text-[#050608]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[300] focus:inline-flex focus:min-h-10 focus:items-center focus:rounded-[5px] focus:bg-[var(--paper)] focus:px-4 focus:text-sm focus:font-medium focus:text-[#06120d]"
       >
         Skip to content
       </a>

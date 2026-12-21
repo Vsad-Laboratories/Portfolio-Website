@@ -5,6 +5,7 @@ import { ReactLenis } from "lenis/react";
 import { Toaster } from "sonner";
 
 import { CustomCursor } from "@/components/custom-cursor";
+import { DeepField } from "@/components/deep-field";
 import { RevealObserver } from "@/components/reveal-observer";
 
 export function SiteEffects({ children }: { children: ReactNode }) {
@@ -22,7 +23,8 @@ export function SiteEffects({ children }: { children: ReactNode }) {
         stopInertiaOnNavigate: true,
       }}
     >
-      {children}
+      <DeepField />
+      <div className="site-layer">{children}</div>
       <RevealObserver />
       <CustomCursor />
       <Toaster
@@ -30,9 +32,9 @@ export function SiteEffects({ children }: { children: ReactNode }) {
         position="bottom-right"
         toastOptions={{
           style: {
-            background: "#0a0c10",
-            border: "1px solid rgba(255,255,255,0.12)",
-            color: "#edeae4",
+            background: "#090b0d",
+            border: "1px solid rgba(243,241,234,0.16)",
+            color: "#f3f1ea",
             fontFamily: "var(--font-geist), sans-serif",
             fontSize: "13px",
           },

@@ -1,12 +1,5 @@
 export type ProjectCategory = "Systems" | "AI" | "Security" | "Product" | "Games";
 export type ProjectAccess = "public" | "private" | "active";
-export type SchematicType =
-  | "compiler"
-  | "terminal"
-  | "trajectory"
-  | "redaction"
-  | "studio"
-  | "neural";
 
 export type ProjectLink = {
   label: string;
@@ -25,10 +18,7 @@ export type Project = {
   highlights: string[];
   proof?: string;
   links?: ProjectLink[];
-  schematic?: SchematicType;
   featured?: boolean;
-  size?: "wide" | "standard" | "full";
-  code?: string;
 };
 
 export const projects: Project[] = [
@@ -50,10 +40,7 @@ export const projects: Project[] = [
       "Compiler pipeline: lexer, parser, type checker, code generation",
     ],
     proof: "Every design tradeoff is recorded in decision logs before it reaches code.",
-    schematic: "compiler",
     featured: true,
-    size: "wide",
-    code: "SYS / 001",
   },
   {
     slug: "vam",
@@ -73,10 +60,7 @@ export const projects: Project[] = [
     ],
     proof: "An ecosystem, not a pile of shell scripts: core, registry, and package format.",
     links: [{ label: "View VAM on GitHub", href: "https://github.com/Vsad-Laboratories/VAM" }],
-    schematic: "terminal",
     featured: true,
-    size: "standard",
-    code: "SYS / 002",
   },
   {
     slug: "skytrace",
@@ -98,10 +82,7 @@ export const projects: Project[] = [
     links: [
       { label: "View SkyTrace on GitHub", href: "https://github.com/Vsad-Laboratories/skyTrace" },
     ],
-    schematic: "trajectory",
     featured: true,
-    size: "standard",
-    code: "AI / 003",
   },
   {
     slug: "pii-redaction-suite",
@@ -131,10 +112,7 @@ export const projects: Project[] = [
         href: "https://github.com/Vsad-Laboratories/express-pii-scrubber",
       },
     ],
-    schematic: "redaction",
     featured: true,
-    size: "wide",
-    code: "SEC / 004",
   },
   {
     slug: "leed-studio",
@@ -153,10 +131,7 @@ export const projects: Project[] = [
       "OpenCode CLI subprocess integration",
     ],
     proof: "A complete v1.0.0 desktop product — private source, walkthrough available on request.",
-    schematic: "studio",
     featured: true,
-    size: "standard",
-    code: "PRD / 005",
   },
   {
     slug: "neurin",
@@ -176,10 +151,7 @@ export const projects: Project[] = [
       "Documents the failure modes of the global reward signal",
     ],
     proof: "Measured results, not vibes: capacity curves, readout ceilings, and honest failure notes.",
-    schematic: "neural",
     featured: true,
-    size: "standard",
-    code: "AI / 006",
   },
   {
     slug: "party-panic",
@@ -652,25 +624,3 @@ export const featuredProjects = projects.filter((project) => project.featured);
 
 export const projectBySlug = (slug: string) => projects.find((project) => project.slug === slug);
 
-export const evidence = [
-  {
-    value: "0.98 ± 0.01",
-    label: "Neurin word recall",
-    detail: "16 words with deep feedback, against a 0.99 readout ceiling",
-  },
-  {
-    value: "5,216",
-    label: "Axius asset hashes",
-    detail: "Re-hashed against Mojang's published SHA-1 with zero mismatches",
-  },
-  {
-    value: "67",
-    label: "Neurin tests",
-    detail: "Zero-dependency Rust, measured capacity curves, documented failure modes",
-  },
-  {
-    value: "16371",
-    label: "Zyla API Hub listing",
-    detail: "Live PII and secret redaction API on Cloudflare Workers",
-  },
-] as const;
