@@ -34,6 +34,11 @@
     text-rendering: optimizeLegibility;
   }
 
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
   ::selection {
     background: rgba(158, 223, 197, 0.18);
     color: var(--text-primary);
@@ -104,6 +109,69 @@ html.lenis body {
 
 .lenis.lenis-stopped {
   overflow: clip;
+}
+
+/* ===== BACKDROP / INSTRUMENT MOTION ===== */
+@keyframes star-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -16px, 0);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: var(--star-o, 0.4);
+  }
+  50% {
+    opacity: calc(var(--star-o, 0.4) * 0.28);
+  }
+}
+
+@keyframes status-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    box-shadow: 0 0 0 4px var(--accent-subtle);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 6px rgba(158, 223, 197, 0.05);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glyph-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes glyph-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.6px);
+  }
+}
+
+.glyph-dash {
+  stroke-dasharray: 3 4;
+  animation: glyph-dash 3.2s linear infinite;
+}
+
+.glyph-float {
+  animation: glyph-float 4.6s ease-in-out infinite;
 }
 
 /* ===== PROJECT SCHEMATIC MOTION ===== */
@@ -181,7 +249,15 @@ html.lenis body {
     scroll-behavior: auto !important;
   }
 
-  .pv-run {
+  .pv-run,
+  .star-twinkle,
+  .glyph-dash,
+  .glyph-float,
+  .status-dot {
     animation: none !important;
+  }
+
+  .star-twinkle {
+    opacity: var(--star-o, 0.4);
   }
 }

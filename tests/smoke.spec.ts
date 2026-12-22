@@ -33,6 +33,35 @@ test.describe("reduced motion baseline", () => {
     );
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator(".pulsar-poster, .pulsar-stage")).toHaveCount(0);
+
+    const hero = page.locator("#top");
+    await expect(hero.locator(".hero-stat")).toHaveCount(4);
+    await expect(hero.locator(".hero-stats")).toContainText("38");
+    await expect(hero.locator(".hero-stats")).toContainText("04");
+    await expect(hero.locator(".hero-hud")).toContainText("28°");
+    await expect(hero.locator(".hero-hud-br .hud-val")).toHaveText("000");
+    await hero
+      .getByRole("button", { name: "Emit a pulse from the pulsar" })
+      .click();
+    await expect(hero.locator(".hero-hud-br .hud-val")).toHaveText("001");
+  });
+
+  test("work stage switches previews with ticks and lists six featured builds", async ({
+    page,
+  }) => {
+    await open(page);
+    const work = page.locator("#work");
+    await expect(work.locator(".work-row")).toHaveCount(6);
+    await expect(work.locator(".stage-title")).toHaveText("Sloter");
+    await expect(work.locator(".stage-tick")).toHaveCount(6);
+
+    await work.getByRole("button", { name: "Preview VAM" }).click();
+    await expect(work.locator(".stage-title")).toHaveText("VAM");
+    await expect(work.locator(".stage-progress-count")).toHaveText(/02\s*\/\s*06/);
+
+    await work.getByRole("button", { name: "Preview SkyTrace" }).click();
+    await expect(work.locator(".stage-title")).toHaveText("SkyTrace");
+    await expect(work.locator(".stage-progress-count")).toHaveText(/03\s*\/\s*06/);
   });
 
   test("featured card opens a dossier dialog, Escape closes it, and focus returns", async ({
@@ -52,6 +81,32 @@ test.describe("reduced motion baseline", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(dossierTrigger(page, "Sloter")).toBeFocused();
+  });
+
+  test("dossier browses builds with buttons and arrow keys", async ({ page }) => {
+    await open(page);
+    const trigger = page.locator("#work .work-row").first();
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Sloter");
+
+    await dialog.getByRole("button", { name: /^Next/ }).click();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("VAM");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("SkyTrace");
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("VAM");
+
+    await dialog.getByRole("button", { name: /^Previous/ }).click();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Sloter");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
   });
 
   test("archive expands, filters, searches, resets, and paginates", async ({ page }) => {
@@ -109,6 +164,10 @@ test.describe("reduced motion baseline", () => {
     const toggle = section.getByRole("button", { name: /Read full bio/i });
 
     await expect(panel).toContainText("Technical focus");
+    await expect(section.locator(".whoami-now")).toContainText("Sloter");
+    await expect(section.locator(".whoami-quote")).toContainText(
+      "If I cannot explain why it works",
+    );
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(toggle).toHaveAttribute("aria-controls", "bio-panel");
 
@@ -153,6 +212,17 @@ test.describe("reduced motion baseline", () => {
     await expect(section).not.toContainText("Activity over last 12 months");
     await expect(section).not.toContainText("Top languages");
 
+    await expect(section.locator(".source-badge")).toContainText("Verified snapshot");
+    await expect(section.locator(".console-source-note")).toContainText("Dec 2026");
+
+    const ledgerLinks = section.locator(".ledger-row");
+    await expect(ledgerLinks).toHaveCount(4);
+    await expect(ledgerLinks.first()).toHaveAttribute(
+      "href",
+      /github\.com\/Vsad-Laboratories\//,
+    );
+    await expect(ledgerLinks.first()).toContainText("llm-prompt-redactor");
+
     const link = section.getByRole("link", { name: /@Vsad-Laboratories/i });
     await expect(link).toHaveAttribute("href", "https://github.com/Vsad-Laboratories");
     await expect(link).toHaveAttribute("target", "_blank");
@@ -182,6 +252,10 @@ test.describe("reduced motion baseline", () => {
     await expect(section.locator(".lang-row").nth(0)).toContainText("2 repos · 67%");
     await expect(section.locator(".lang-row").nth(1)).toContainText("Python");
     await expect(section.locator(".lang-row").nth(1)).toContainText("1 repo · 33%");
+    await expect(section.locator(".source-badge")).toContainText("Live API");
+    await expect(section.locator(".console-source-note")).toContainText(
+      "Cached 15 minutes",
+    );
   });
 
   test("approach renders four capabilities and the four-step process only", async ({
@@ -191,7 +265,11 @@ test.describe("reduced motion baseline", () => {
     const approach = page.locator("#approach");
     await expect(approach).toContainText("Method over noise");
     await expect(approach.locator(".capability")).toHaveCount(4);
+    await expect(approach.locator(".capability-glyph svg")).toHaveCount(4);
     await expect(approach.locator(".process-step")).toHaveCount(4);
+    await expect(approach.locator(".doctrine")).toContainText(
+      "Evidence over intentions",
+    );
     await expect(approach.locator(".stat-card")).toHaveCount(0);
     await expect(approach.locator("[aria-expanded]")).toHaveCount(0);
   });
@@ -213,6 +291,12 @@ test.describe("reduced motion baseline", () => {
     await expect(footer.getByRole("link", { name: /YouTube/i })).toHaveAttribute(
       "href",
       "https://www.youtube.com/@thevsad",
+    );
+    await expect(footer.locator(".link-card")).toHaveCount(3);
+    await expect(footer.locator(".footer-mark")).toHaveAttribute("aria-hidden", "true");
+    await expect(footer.getByRole("link", { name: /Back to top/i })).toHaveAttribute(
+      "href",
+      "#top",
     );
     await expect(footer).not.toContainText("Open source");
   });
@@ -247,6 +331,25 @@ test.describe("motion enabled", () => {
     });
   });
 
+  test("hero pulsar drags to orbit and updates its readout", async ({ page }) => {
+    await open(page);
+    const tilt = page.locator(".hero-tilt");
+    const box = await tilt.boundingBox();
+    expect(box).not.toBeNull();
+    const cx = box!.x + box!.width / 2;
+    const cy = box!.y + box!.height / 2;
+
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 72, cy - 28, { steps: 8 });
+    await page.mouse.up();
+
+    const hud = page.locator(".hero-hud-tr");
+    await expect(hud).toContainText(/Yaw\s+[+−]\d{3}°/);
+    await expect(hud).not.toContainText("Yaw +000°");
+    await expect(hud).not.toContainText("Pitch +000°");
+  });
+
   test("header navigates smoothly and tracks the active section", async ({ page }) => {
     await open(page);
     await page.locator('nav[aria-label="Primary"] a[href="#contribution"]').click();
@@ -277,6 +380,9 @@ test.describe("mobile", () => {
     page,
   }) => {
     await open(page);
+
+    await expect(page.locator(".work-mobile-card")).toHaveCount(6);
+    await expect(page.locator(".work-stage")).toBeHidden();
 
     await page.getByRole("button", { name: "Open menu" }).click();
     const sheet = page.locator("#mobile-nav");

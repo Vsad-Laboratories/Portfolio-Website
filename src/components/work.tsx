@@ -1,18 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Mail, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
+import { ProjectDossier } from "@/components/project-dossier";
 import { ProjectVisual } from "@/components/project-visual";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { SectionHead } from "@/components/ui/section-head";
-import { mailtoHref } from "@/content/profile";
 import {
   featuredProjects,
   projects,
@@ -36,11 +30,62 @@ type Filter = (typeof FILTERS)[number];
 export function WorkSection() {
   const reduce = useReducedMotion() ?? false;
   const [selected, setSelected] = useState<Project | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("All");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const desktopRowsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const scrollIndexRef = useRef(0);
+  const manualScrollLockRef = useRef<number | null>(null);
+
+  const active = featuredProjects[activeIndex] ?? featuredProjects[0];
+
+  // Explicit selections (ticks, hover, focus) hold until the page actually scrolls.
+  const selectManual = (index: number) => {
+    manualScrollLockRef.current = window.scrollY;
+    setActiveIndex(index);
+  };
+
+  // Scroll-synced stage: the row crossing the viewport center drives the preview.
+  useEffect(() => {
+    const rows = desktopRowsRef.current.filter(
+      (element): element is HTMLButtonElement => element !== null,
+    );
+    if (rows.length === 0 || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const index = Number((entry.target as HTMLElement).dataset.index);
+          if (Number.isFinite(index)) {
+            scrollIndexRef.current = index;
+            if (manualScrollLockRef.current !== null) continue;
+            setActiveIndex(index);
+          }
+        }
+      },
+      { rootMargin: "-44% 0px -46% 0px", threshold: 0 },
+    );
+
+    rows.forEach((row) => observer.observe(row));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const releaseLock = () => {
+      if (
+        manualScrollLockRef.current !== null &&
+        Math.abs(window.scrollY - manualScrollLockRef.current) > 8
+      ) {
+        manualScrollLockRef.current = null;
+      }
+    };
+    window.addEventListener("scroll", releaseLock, { passive: true });
+    return () => window.removeEventListener("scroll", releaseLock);
+  }, []);
 
   const selectFilter = (category: Filter) => {
     setFilter(category);
@@ -102,15 +147,17 @@ export function WorkSection() {
 
   return (
     <>
-      <section id="work" className="section" aria-labelledby="work-title">
+      <section id="work" className="section work-section" aria-labelledby="work-title">
         <div className="wrap">
           <SectionHead
             id="work-title"
             index="02"
             label="Selected work"
+            meta={`${String(featuredProjects.length).padStart(2, "0")} featured · ${projects.length} in archive`}
             title={
               <>
-                Built end to end<span className="dot">.</span>
+                Built end to <em className="serif">end</em>
+                <span className="dot">.</span>
               </>
             }
           >
@@ -118,30 +165,202 @@ export function WorkSection() {
             networks, security primitives, and desktop tooling that ships.
           </SectionHead>
 
-          <div className="project-grid">
+          <div className="work-stage">
+            <div className="work-stage-sticky">
+              <article className="stage-card instrument">
+                <div className="stage-topbar">
+                  <span className="stage-fig">Fig. 02 / Selected work</span>
+                  <span className="stage-progress-count">
+                    {String(activeIndex + 1).padStart(2, "0")}{" "}
+                    <span aria-hidden="true">/</span>{" "}
+                    {String(featuredProjects.length).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="stage-visual">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={active.slug}
+                      className="stage-visual-inner"
+                      initial={reduce ? false : { opacity: 0, scale: 1.015 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0 }}
+                      transition={{ duration: reduce ? 0 : 0.32, ease: EASE_OUT }}
+                    >
+                      <ProjectVisual
+                        project={active}
+                        active
+                        scope={`stage-${active.slug}`}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="stage-info">
+                  <div className="stage-meta">
+                    <span className="stage-cat">{active.category}</span>
+                    <span className="stage-status">{active.status}</span>
+                  </div>
+                  <h3 className="stage-title">{active.name}</h3>
+                  <p className="stage-tagline">{active.tagline}</p>
+                  <ul className="stage-stack" aria-label="Stack">
+                    {active.stack.slice(0, 3).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <div className="stage-foot">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm stage-open"
+                      onClick={(event) => openProject(active, event.currentTarget)}
+                    >
+                      Open dossier
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </button>
+
+                    <div
+                      className="stage-ticks"
+                      role="group"
+                      aria-label="Preview featured builds"
+                    >
+                      {featuredProjects.map((project, index) => (
+                        <button
+                          key={project.slug}
+                          type="button"
+                          className="stage-tick"
+                          data-active={index === activeIndex}
+                          aria-label={`Preview ${project.name}`}
+                          aria-pressed={index === activeIndex}
+                          onClick={() => selectManual(index)}
+                        >
+                          <span aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div
+              className="work-rows"
+              onPointerLeave={() => {
+                manualScrollLockRef.current = null;
+                setActiveIndex(scrollIndexRef.current);
+              }}
+            >
+              {featuredProjects.map((project, index) => (
+                <button
+                  key={project.slug}
+                  type="button"
+                  className="work-row"
+                  data-active={index === activeIndex}
+                  data-index={index}
+                  ref={(element) => {
+                    desktopRowsRef.current[index] = element;
+                  }}
+                  onMouseEnter={() => selectManual(index)}
+                  onFocus={() => selectManual(index)}
+                  onClick={(event) => openProject(project, event.currentTarget)}
+                >
+                  <span className="work-row-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="work-row-body">
+                    <span className="work-row-meta">
+                      <span className="work-row-cat">{project.category}</span>
+                      <span className="work-row-status">{project.status}</span>
+                    </span>
+                    <span className="work-row-name">{project.name}</span>
+                    <span className="work-row-tagline">{project.tagline}</span>
+                    <span className="work-row-stack">
+                      {project.stack.slice(0, 3).join(" · ")}
+                    </span>
+                    <span className="sr-only">
+                      Open dossier for {project.name}
+                    </span>
+                  </span>
+                  <span className="work-row-arrow" aria-hidden="true">
+                    <ArrowUpRight className="size-4" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="work-mobile">
             {featuredProjects.map((project, index) => (
-              <ProjectCard
+              <motion.article
                 key={project.slug}
-                data={project}
-                index={index}
-                onOpen={(trigger) => openProject(project, trigger)}
-              />
+                className="work-mobile-card instrument"
+                initial={reduce ? false : { opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-6% 0px" }}
+                transition={{
+                  duration: reduce ? 0 : 0.5,
+                  delay: reduce ? 0 : index * 0.05,
+                  ease: EASE_OUT,
+                }}
+              >
+                <div className="work-mobile-visual">
+                  <ProjectVisual
+                    project={project}
+                    active
+                    scope={`mobile-${project.slug}`}
+                  />
+                </div>
+                <div className="work-mobile-body">
+                  <div className="work-mobile-meta">
+                    <span className="work-row-cat">{project.category}</span>
+                    <span className="work-row-status">{project.status}</span>
+                  </div>
+                  <h3 className="h3 work-mobile-title">{project.name}</h3>
+                  <p className="work-mobile-tagline">{project.tagline}</p>
+                  <div className="work-mobile-foot">
+                    <span className="work-mobile-stack">
+                      {project.stack.slice(0, 2).join(" · ")}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={(event) =>
+                        openProject(project, event.currentTarget)
+                      }
+                    >
+                      Dossier
+                      <span className="sr-only">
+                        {" "}
+                        Open dossier for {project.name}
+                      </span>
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </motion.article>
             ))}
           </div>
 
           <div className="archive-trigger">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="archive-toggle"
               aria-expanded={archiveOpen}
               aria-controls={archiveOpen ? "archive" : undefined}
               onClick={() => setArchiveOpen((open) => !open)}
             >
-              {archiveOpen
-                ? "Hide archive"
-                : `Full archive (${projects.length})`}
+              <span className="archive-toggle-text">
+                <span className="archive-toggle-label">
+                  {archiveOpen
+                    ? "Hide archive"
+                    : `Full archive (${projects.length})`}
+                </span>
+                <span className="archive-toggle-note">
+                  Every build in the lab index — filter, search, open dossier
+                </span>
+              </span>
               <ChevronDown
-                className={`size-4 transition-transform duration-200 ${
+                className={`archive-toggle-icon size-5 ${
                   archiveOpen ? "rotate-180" : ""
                 }`}
                 aria-hidden="true"
@@ -162,7 +381,7 @@ export function WorkSection() {
               >
                 <div className="archive-inner">
                   <div className="archive-head">
-                    <h3 className="h4">Archive</h3>
+                    <h3 className="h3">Archive</h3>
                     <p
                       id="archive-status"
                       className="archive-status"
@@ -238,11 +457,13 @@ export function WorkSection() {
                             </span>
                           </span>
                           <span className="archive-row-cat">{project.category}</span>
+                          <span className="sr-only">
+                            Open dossier for {project.name}
+                          </span>
                           <ArrowUpRight
                             className="archive-row-arrow size-4"
                             aria-hidden="true"
                           />
-                          <span className="sr-only">Open dossier</span>
                         </button>
                       ))}
                     </div>
@@ -275,157 +496,12 @@ export function WorkSection() {
         </div>
       </section>
 
-      <Dialog
-        open={selected !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelected(null);
-        }}
-      >
-        <DialogContent
-          className="dossier"
-          closeLabel="Close dossier"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            triggerRef.current?.focus();
-          }}
-        >
-          {selected && (
-            <div className="dossier-scroll" data-lenis-prevent>
-              <div className="dossier-visual">
-                <ProjectVisual
-                  project={selected}
-                  active
-                  scope={`dossier-${selected.slug}`}
-                />
-              </div>
-
-              <div className="dossier-body">
-                <div className="dossier-topline">
-                  <span>{selected.category}</span>
-                  <span className="dossier-topline-sep" aria-hidden="true" />
-                  <span className="dossier-status">{selected.status}</span>
-                </div>
-
-                <DialogTitle className="dossier-title">{selected.name}</DialogTitle>
-                <DialogDescription className="dossier-tagline">
-                  {selected.tagline}
-                </DialogDescription>
-
-                <p className="dossier-summary">{selected.summary}</p>
-
-                {selected.proof && (
-                  <blockquote className="dossier-proof">{selected.proof}</blockquote>
-                )}
-
-                <div className="dossier-grid">
-                  <div>
-                    <h3 className="dossier-label">Highlights</h3>
-                    <ul className="dossier-points">
-                      {selected.highlights.map((highlight) => (
-                        <li key={highlight}>{highlight}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="dossier-side">
-                    <div>
-                      <h3 className="dossier-label">Stack</h3>
-                      <ul className="dossier-stack">
-                        {selected.stack.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h3 className="dossier-label">Links</h3>
-                      <div className="dossier-links">
-                        {selected.links?.map((link) => (
-                          <a
-                            key={link.href}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="dossier-link"
-                          >
-                            {link.label}
-                            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                            <span className="sr-only"> (opens in a new tab)</span>
-                          </a>
-                        ))}
-                        <a
-                          href={mailtoHref(`Question about ${selected.name}`)}
-                          className="btn btn-ghost btn-sm -ml-4"
-                        >
-                          <Mail className="size-4" aria-hidden="true" />
-                          Ask about {selected.name}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ProjectDossier
+        project={selected}
+        onClose={() => setSelected(null)}
+        onNavigate={(project) => setSelected(project)}
+        restoreFocus={() => triggerRef.current?.focus()}
+      />
     </>
-  );
-}
-
-function ProjectCard({
-  data,
-  index,
-  onOpen,
-}: {
-  data: Project;
-  index: number;
-  onOpen: (trigger: HTMLElement | null) => void;
-}) {
-  const reduce = useReducedMotion() ?? false;
-
-  return (
-    <motion.article
-      className="project-card card card-interactive"
-      initial={reduce ? false : { opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-6% 0px" }}
-      transition={{
-        duration: reduce ? 0 : 0.5,
-        delay: reduce ? 0 : index * 0.07,
-        ease: EASE_OUT,
-      }}
-    >
-      <div className="project-card-visual">
-        <ProjectVisual project={data} active scope={`card-${data.slug}`} />
-      </div>
-
-      <div className="project-card-body">
-        <div className="project-card-meta">
-          <span className="project-card-category">{data.category}</span>
-          <span className="project-card-status" title={data.status}>
-            {data.status}
-          </span>
-        </div>
-
-        <h3 className="h4">{data.name}</h3>
-        <p className="project-card-tagline">{data.tagline}</p>
-
-        <div className="project-card-foot">
-          <span className="min-w-0 truncate">
-            {data.stack.slice(0, 2).join(" · ")}
-          </span>
-          <button
-            type="button"
-            className="project-card-cta"
-            aria-label={`Open dossier for ${data.name}`}
-            onClick={(event) => onOpen(event.currentTarget)}
-          >
-            Dossier
-            <ArrowUpRight className="cta-arrow size-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    </motion.article>
   );
 }

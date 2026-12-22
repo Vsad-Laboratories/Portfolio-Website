@@ -39,7 +39,7 @@ export function Header() {
       const atBottom =
         window.innerHeight + y >= document.documentElement.scrollHeight - 8;
       if (atBottom) {
-        setActive(navItems[navItems.length - 1].id);
+        setActive("contact");
         return;
       }
 
@@ -50,6 +50,10 @@ export function Header() {
         if (section.getBoundingClientRect().top <= ACTIVE_MARKER) {
           current = id;
         }
+      }
+      const contact = document.getElementById("contact");
+      if (contact && contact.getBoundingClientRect().top <= ACTIVE_MARKER) {
+        current = "contact";
       }
       setActive(current);
     };
@@ -94,65 +98,56 @@ export function Header() {
   return (
     <>
       <motion.header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
-          scrolled
-            ? "border-[var(--border-subtle)] bg-[var(--bg-deep)]/85 backdrop-blur-md"
-            : "border-transparent bg-transparent",
-        )}
+        className={cn("site-header", scrolled && "is-scrolled")}
         initial={reduce ? false : { y: -72 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
       >
         <div className="wrap">
-          <nav
-            className="flex h-16 items-center justify-between gap-6"
-            aria-label="Primary"
-          >
+          <nav className="header-inner" aria-label="Primary">
             <a
               href="#top"
-              className="flex items-center gap-2.5 text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
-              aria-label="VsadLabs — back to top"
+              className="brand"
             >
-              <BrandGlyph className="size-7" />
-              <span className="font-display text-[1.0625rem] font-semibold tracking-tight">
-                VsadLabs
+              <span className="brand-glyph">
+                <BrandGlyph className="size-7" />
+              </span>
+              <span className="brand-name">VsadLabs</span>
+              <span className="brand-tag" aria-hidden="true">
+                R&amp;D Lab
               </span>
             </a>
 
-            <div className="hidden items-center gap-7 md:flex">
-              {navItems.map(({ id, label }) => {
+            <div className="primary-nav">
+              {navItems.map(({ id, label }, index) => {
                 const isActive = active === id;
                 return (
                   <a
                     key={id}
                     href={`#${id}`}
-                    className={cn(
-                      "relative py-1 text-sm font-medium transition-colors",
-                      isActive
-                        ? "text-[var(--text-primary)]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                    )}
+                    className={cn("nav-link", isActive && "is-active")}
                     aria-current={isActive ? "location" : undefined}
                   >
+                    <span className="nav-index" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     {label}
-                    <span
-                      className={cn(
-                        "absolute inset-x-0 -bottom-0.5 h-px origin-left bg-[var(--accent)] transition-transform duration-300",
-                        isActive ? "scale-x-100" : "scale-x-0",
-                      )}
-                      aria-hidden="true"
-                    />
+                    <span className="nav-underline" aria-hidden="true" />
                   </a>
                 );
               })}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="header-actions">
               <a
                 href="#contact"
-                className="hidden items-center gap-1.5 rounded-md px-2 py-2 text-sm font-medium text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)] sm:inline-flex"
+                className={cn(
+                  "header-contact",
+                  active === "contact" && "is-active",
+                )}
+                aria-current={active === "contact" ? "location" : undefined}
               >
+                <span className="status-dot status-dot-sm" aria-hidden="true" />
                 Contact
                 <ArrowDown className="size-3.5" aria-hidden="true" />
               </a>
@@ -161,7 +156,7 @@ export function Header() {
                 ref={menuButtonRef}
                 type="button"
                 onClick={() => setMenuOpen(true)}
-                className="inline-flex size-10 items-center justify-center rounded-md text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-hover)] md:hidden"
+                className="menu-button"
                 aria-label="Open menu"
                 aria-expanded={menuOpen}
                 aria-controls={menuOpen ? "mobile-nav" : undefined}
@@ -177,7 +172,7 @@ export function Header() {
         <SheetContent
           id="mobile-nav"
           side="right"
-          className="w-full max-w-sm p-6"
+          className="mobile-sheet"
           closeLabel="Close menu"
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
@@ -185,23 +180,23 @@ export function Header() {
             Jump to a section of the site or open a profile link.
           </SheetDescription>
 
-          <div className="mt-8 flex flex-col gap-8">
+          <div className="sheet-inner">
             <a
               href="#top"
               onClick={(event) => {
                 event.preventDefault();
                 handleSheetNavigate("top");
               }}
-              className="inline-flex items-center gap-3 self-start"
-              aria-label="VsadLabs — back to top"
+              className="sheet-brand"
             >
               <BrandGlyph className="size-9" />
-              <span className="font-display text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              <span>
                 VsadLabs
+                <em>Independent R&amp;D</em>
               </span>
             </a>
 
-            <nav className="flex flex-col" aria-label="Mobile">
+            <nav className="sheet-nav" aria-label="Mobile">
               {navItems.map(({ id, label }, index) => (
                 <a
                   key={id}
@@ -210,12 +205,13 @@ export function Header() {
                     event.preventDefault();
                     handleSheetNavigate(id);
                   }}
-                  className="flex items-baseline gap-4 border-b border-[var(--border-subtle)] py-3.5 text-lg font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
+                  className="sheet-link"
                 >
-                  <span className="font-mono text-[0.6875rem] tracking-widest text-[var(--text-muted)]">
+                  <span className="sheet-index" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   {label}
+                  <ArrowUpRight className="sheet-arrow size-4" aria-hidden="true" />
                 </a>
               ))}
               <a
@@ -224,31 +220,32 @@ export function Header() {
                   event.preventDefault();
                   handleSheetNavigate("contact");
                 }}
-                className="flex items-baseline gap-4 py-3.5 text-lg font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
+                className="sheet-link"
               >
-                <span className="font-mono text-[0.6875rem] tracking-widest text-[var(--text-muted)]">
+                <span className="sheet-index" aria-hidden="true">
                   {String(navItems.length + 1).padStart(2, "0")}
                 </span>
                 Contact
+                <ArrowUpRight className="sheet-arrow size-4" aria-hidden="true" />
               </a>
             </nav>
 
-            <div className="border-t border-[var(--border-subtle)] pt-6">
-              <p className="caption mb-3">Elsewhere</p>
-              <div className="flex flex-col gap-1">
+            <div className="sheet-section">
+              <p className="caption sheet-section-title">Elsewhere</p>
+              <div className="sheet-socials">
                 {allLinks.map((link) => (
                   <a
                     key={link.key}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                    className="sheet-social"
                   >
-                    <span className="flex items-center gap-3">
+                    <span className="sheet-social-label">
                       <BrandIcon name={link.key} className="size-4" />
                       <span>{link.label}</span>
                     </span>
-                    <span className="flex items-center gap-1.5 font-mono text-[0.6875rem] text-[var(--text-muted)]">
+                    <span className="sheet-social-handle">
                       {link.handle}
                       <ArrowUpRight className="size-3.5" aria-hidden="true" />
                     </span>
@@ -257,14 +254,14 @@ export function Header() {
               </div>
             </div>
 
-            <div className="border-t border-[var(--border-subtle)] pt-6">
-              <p className="caption mb-2">Direct</p>
-              <a
-                href={mailtoHref("Inquiry for VsadLabs")}
-                className="text-sm font-medium text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
-              >
+            <div className="sheet-section">
+              <p className="caption sheet-section-title">Direct</p>
+              <a href={mailtoHref("Inquiry for VsadLabs")} className="sheet-email">
                 {profile.email}
               </a>
+              <p className="sheet-note">
+                Open to hard problems, trial builds, and systems architecture.
+              </p>
             </div>
           </div>
         </SheetContent>

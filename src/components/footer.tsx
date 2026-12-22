@@ -57,16 +57,15 @@ export function Footer() {
           viewport={{ once: true, margin: "-8% 0px" }}
           transition={{ duration: 0.55, ease: EASE_OUT }}
         >
-          <div>
+          <div className="footer-lead">
             <p className="eyebrow">
-              <span>05</span>
-              <span className="eyebrow-slash" aria-hidden="true">
-                /
-              </span>
+              <span className="eyebrow-index">05</span>
+              <span className="eyebrow-line" aria-hidden="true" />
               <span>Contact</span>
             </p>
-            <h2 id="contact-title" className="footer-title mt-4">
-              Have a hard problem<span className="dot">?</span>
+            <h2 id="contact-title" className="footer-title">
+              Have a hard <em className="serif">problem</em>
+              <span className="dot">?</span>
             </h2>
             <p className="footer-copy">
               Trial builds, systems architecture, compiler work, AI
@@ -101,9 +100,7 @@ export function Footer() {
               </a>
             </div>
 
-            <p className="mt-5 font-mono text-xs tracking-wide text-[var(--text-muted)]">
-              {profile.email}
-            </p>
+            <p className="footer-email">{profile.email}</p>
           </div>
 
           <div className="directory-grid">
@@ -122,8 +119,15 @@ export function Footer() {
           </div>
         </motion.div>
 
+        <div className="footer-mark" aria-hidden="true">
+          <p className="footer-word">
+            <span>VSAD</span>
+            <span className="footer-word-outline">LABS</span>
+          </p>
+        </div>
+
         <div className="footer-bottom">
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <p className="footer-copyright">
             © 2026 VsadLabs · VSAD — Vortex Systems and Defenses
           </p>
 

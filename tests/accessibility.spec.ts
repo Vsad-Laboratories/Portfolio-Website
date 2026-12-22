@@ -41,6 +41,17 @@ test("open dossier dialog has no WCAG A/AA violations", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test("expanded bio panel has no WCAG A/AA violations", async ({ page }) => {
+  await openHome(page);
+  await page
+    .locator("#who-am-i")
+    .getByRole("button", { name: /Read full bio/i })
+    .click();
+  await expect(page.locator("#bio-panel")).toContainText("Selected builds");
+  await page.waitForTimeout(300);
+  await expectNoViolations(page);
+});
+
 test("open archive has no WCAG A/AA violations", async ({ page }) => {
   await openHome(page);
   await page.locator("#work .archive-trigger button").click();
