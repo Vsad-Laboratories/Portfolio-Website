@@ -8,10 +8,6 @@ This portfolio presents **six real projects** chosen for their technical depth a
 
 > **Hard parts, built right.**
 
-## Live
-
-[https://portfolio.vsad.workers.dev](https://portfolio.vsad.workers.dev)
-
 ## Projects
 
 ### Featured
