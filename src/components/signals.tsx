@@ -1,171 +1,166 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { Moon, Sun } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
-import { profile } from "@/content/profile";
+import { BrandIcon } from "@/components/brand-icon";
+import { SectionHead } from "@/components/ui/section-head";
 import { useGitHubStats } from "@/hooks/use-github-stats";
-import { useEffect, useState } from "react";
+import { profile } from "@/content/profile";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function ContributionSection() {
-  const { publicRepos, totalStars, commitCount, contributionGraph, topLanguages } = useGitHubStats();
+  const reduce = useReducedMotion() ?? false;
+  const { publicRepos, totalStars, followers, topLanguages } = useGitHubStats();
 
-  // Track reduced motion preference
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const stats = [
+    {
+      label: "Public repositories",
+      value: publicRepos,
+      note: "Repositories published on GitHub.",
+    },
+    {
+      label: "Stars earned",
+      value: totalStars,
+      note: "Stars across public repositories.",
+    },
+    {
+      label: "Followers",
+      value: followers,
+      note: "Developers following the work.",
+    },
+  ];
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const handler = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  // Compute glow color for heatmap bars
-  const getBarColor = (intensity: number) => {
-    const r = 158;
-    const g = 223;
-    const b = 197;
-    const alpha = 0.3 + intensity * 0.7;
-    return `rgba(${r},${g},${b},${alpha})`;
-  };
+  const languages = topLanguages ?? [];
 
   return (
-    <section id="contribution" aria-labelledby="contribution-title" className="section">
+    <section
+      id="contribution"
+      className="section"
+      aria-labelledby="contribution-title"
+    >
       <div className="wrap">
-        <div className="contribution-head">
-          <div data-reveal>
-            <p className="eyebrow">Contribution</p>
-            <h2 id="contribution-title" className="h2">
-              Open source<span className="dot">.</span>
-            </h2>
-          </div>
+        <SectionHead
+          id="contribution-title"
+          index="03"
+          label="Contribution"
+          title={
+            <>
+              Signals in the open<span className="dot">.</span>
+            </>
+          }
+        >
+          A live readout of the public GitHub profile — repositories, stars,
+          followers, and the languages the work is written in.
+        </SectionHead>
 
-          <div
-            className="contribution-head-aside"
-            data-reveal
-            style={{ "--reveal-delay": "80ms" } as CSSProperties}
+        <div className="stat-grid">
+          {stats.map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              className="card stat-card"
+              initial={reduce ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-6% 0px" }}
+              transition={{
+                duration: 0.5,
+                delay: reduce ? 0 : index * 0.08,
+                ease: EASE_OUT,
+              }}
+            >
+              <p className="stat-label">{stat.label}</p>
+              <p className="stat-value">{stat.value.toLocaleString("en-US")}</p>
+              <p className="stat-note">{stat.note}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="split-grid">
+          <motion.div
+            className="card"
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-6% 0px" }}
+            transition={{ duration: 0.5, ease: EASE_OUT }}
           >
-            <p className="body-copy">
-              GitHub contributions, repository metrics, and primary languages across the Vsad-Laboratories account.
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="h4">Primary languages</h3>
+              <span className="caption">Public repositories</span>
+            </div>
+            <p className="body-sm mt-1.5 max-w-[54ch]">
+              Share of public repositories with a detected primary language.
             </p>
+
+            {languages.length > 0 ? (
+              <ul className="lang-list mt-6">
+                {languages.map((lang, index) => (
+                  <li key={lang.name} className="lang-row">
+                    <div className="lang-top">
+                      <span className="lang-name">{lang.name}</span>
+                      <span className="lang-pct">
+                        {lang.repos} {lang.repos === 1 ? "repo" : "repos"} ·{" "}
+                        {lang.percent}%
+                      </span>
+                    </div>
+                    <div className="lang-track" aria-hidden="true">
+                      <motion.div
+                        className="lang-fill"
+                        initial={reduce ? false : { width: 0 }}
+                        whileInView={{ width: `${lang.percent}%` }}
+                        viewport={{ once: true, margin: "-6% 0px" }}
+                        transition={{
+                          duration: 0.8,
+                          delay: reduce ? 0 : 0.1 + index * 0.08,
+                          ease: EASE_OUT,
+                        }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="body-sm mt-6">
+                Language data is unavailable right now.
+              </p>
+            )}
+
+            <p className="card-note">
+              Fetched live from the public GitHub API and cached for 15 minutes.
+              Falls back to a verified snapshot.
+            </p>
+          </motion.div>
+
+          <motion.aside
+            className="card profile-card"
+            aria-label="GitHub profile"
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-6% 0px" }}
+            transition={{ duration: 0.5, delay: reduce ? 0 : 0.12, ease: EASE_OUT }}
+          >
+            <span className="profile-mark">
+              <BrandIcon name="github" className="size-5" />
+            </span>
+            <div>
+              <h3 className="h4">GitHub</h3>
+              <p className="body-sm mt-2">
+                Source, releases, and experiments from the lab live on GitHub
+                under {profile.github.handle}.
+              </p>
+            </div>
             <a
               href={profile.github.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-link"
-              data-cursor="VISIT"
+              className="btn btn-secondary btn-sm mt-auto"
             >
               {profile.github.handle}
-              <ArrowUpRight className="text-link-arrow size-4" aria-hidden="true" />
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-          </div>
+          </motion.aside>
         </div>
-
-        <div className="stat-grid">
-          <div className="stat">
-            <span className="stat-rule" aria-hidden="true" />
-            <div className="stat-content">
-              <dt className="sr-only">Public repositories</dt>
-              <span className="stat-value">{publicRepos.toLocaleString("en-US")}</span>
-              <span className="stat-label">Public repositories</span>
-            </div>
-            <span className="stat-note">Open-source repositories on GitHub.</span>
-          </div>
-          <div className="stat">
-            <span className="stat-rule" aria-hidden="true" />
-            <div className="stat-content">
-              <dt className="sr-only">Stars earned</dt>
-              <span className="stat-value">{totalStars.toLocaleString("en-US")}</span>
-              <span className="stat-label">Stars earned</span>
-            </div>
-            <span className="stat-note">Across public repositories.</span>
-          </div>
-          <div className="stat">
-            <span className="stat-rule" aria-hidden="true" />
-            <div className="stat-content">
-              <dt className="sr-only">Total commits</dt>
-              <span className="stat-value">{commitCount.toLocaleString("en-US")}</span>
-              <span className="stat-label">Total commits</span>
-            </div>
-            <span className="stat-note">Contributions across all repositories.</span>
-          </div>
-        </div>
-
-        {/* Contribution graph heatmap */}
-        <div className="contribution-graph" data-reveal style={{ "--reveal-delay": reducedMotion ? "0ms" : "540ms" } as CSSProperties}>
-          <h3 className="sub-headline">Contribution activity</h3>
-          <div className="graph-container">
-            {contributionGraph && (
-              <svg className="heatmap-svg" viewBox="0 0 24 24">
-                <rect width="24" height="24" fill="var(--ink-0)" />
-                <g className="bg-bars">
-                  {contributionGraph.bars.map((bar, i) => (
-                    <rect
-                      key={i}
-                      x={bar.x}
-                      y={bar.y}
-                      width={bar.width}
-                      height={bar.height}
-                      fill={bar.intensity > 0 ? `rgba(158, 223, 197, ${0.3 + bar.intensity * 0.7})` : `var(--line-soft)`}
-                    />
-                  ))}
-                </g>
-              </svg>
-            )}
-            {!contributionGraph && reducedMotion && (
-              <div className="placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="var(--line-soft)" strokeWidth={1.5}>
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <path d="M12 8v4l3 3" />
-                </svg>
-                <span className="placeholder-text">Contribution activity graph</span>
-              </div>
-            )}
-            {!contributionGraph && !reducedMotion && (
-              <div className="placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="var(--line-soft)" strokeWidth={1.5}>
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <path d="M12 8v4l3 3" />
-                </svg>
-                <span className="placeholder-text">Contribution activity graph</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Top languages section */}
-        {topLanguages && (
-          <div className="languages-section" data-reveal style={{ "--reveal-delay": reducedMotion ? "0ms" : "660ms" } as CSSProperties}>
-            <h3 className="sub-headline">Top languages</h3>
-            <div className="languages-grid">
-              {topLanguages.map((lang, i) => (
-                <div
-                  key={lang.name}
-                  className="language-chip"
-                  style={{ background: `rgba(158, 223, 197, ${0.2 + i * 0.15})`, color: `var(--paper)` }}
-                >
-                  <span className="language-name">{lang.name}</span>
-                  <span className="language-percent">{lang.percent}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Top languages section for when no graph data */}
-        {!topLanguages && !contributionGraph && reducedMotion && (
-          <div className="languages-section" data-reveal style={{ "--reveal-delay": "0ms" } as CSSProperties}>
-            <h3 className="sub-headline">Top languages</h3>
-            <div className="languages-grid">
-              <div className="placeholder">
-                <span className="placeholder-text">Language data loading...</span>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     ".taste-skill/**",
     ".tmp/**",
+    ".cloudflare/**",
   ]),
 ]);
 

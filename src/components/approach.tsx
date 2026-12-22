@@ -1,134 +1,84 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { motion, useReducedMotion } from "motion/react";
 
+import { SectionHead } from "@/components/ui/section-head";
 import { capabilities } from "@/content/capabilities";
 import { methodSteps } from "@/content/method";
-import { contributonStats } from "@/content/contributon-stats";
-import { ArrowUpRight } from "lucide-react";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function ApproachSection() {
+  const reduce = useReducedMotion() ?? false;
+
   return (
-    <section id="approach" aria-labelledby="approach-title" className="section">
+    <section id="approach" className="section" aria-labelledby="approach-title">
       <div className="wrap">
-        <div className="approach-main">
-          <header className="approach-header">
-            <p className="eyebrow">Approach</p>
-            <h2 className="h2" style={{ fontFamily: '"Archivo", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+        <SectionHead
+          id="approach-title"
+          index="04"
+          label="Approach"
+          title={
+            <>
               Method over noise<span className="dot">.</span>
-            </h2>
-            <p className="body-copy-intro" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-              Full-stack technical depth paired with a strict engineering loop. The same
-              standard from first sketch to shipped binary.
-            </p>
-          </header>
+            </>
+          }
+        >
+          Full-stack technical depth paired with a strict engineering loop. The
+          same standard from first sketch to shipped binary — principled design,
+          rigorous testing, complete ownership.
+        </SectionHead>
 
-          <div className="approach-grid">
-            <div className="approach-left">
-              <h3 className="sub-headline" style={{ fontFamily: '"Archivo", system-ui, sans-serif', marginBottom: "1.5rem" }}>
-                Engineering philosophy
-              </h3>
-              <p className="body-copy" style={{ fontFamily: '"Archivo", system-ui, sans-serif', marginBottom: "1.5rem" }}>
-                I believe the best software is built on first principles — breaking problems down to
-                constraints, physics, and incentives before choosing tools. If I can't explain *why*
-                something works, I don't trust it yet.
-              </p>
-
-              <div className="capabilities" style={{ marginTop: "2rem" }}>
-                {capabilities.map((capability) => (
-                  <div
-                    key={capability.id}
-                    className="capability"
-                    style={{
-                      borderLeft: `4px solid var(--verdigris)`,
-                      marginBottom: "1.5rem",
-                    }}
-                  >
-                    <h4
-                      className="capability-name"
-                      style={{
-                        fontFamily: '"Archivo", system-ui, sans-serif',
-                        color: "var(--verdigris)",
-                        marginBottom: "0.5rem",
-                      }}
-                    >
-                      {capability.name}
-                    </h4>
-                    <p className="capability-copy" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                      {capability.summary}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="approach-right">
-              <h3 className="sub-headline" style={{ fontFamily: '"Archivo", system-ui, sans-serif', marginBottom: "1.5rem" }}>
-                Development process
-              </h3>
-              <ol className="steps" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                {methodSteps.map((step) => (
-                  <li
-                    key={step.id}
-                    className="step"
-                    style={{
-                      marginBottom: "1.5rem",
-                      paddingLeft: "1.5rem",
-                      borderLeft: "3px solid var(--verdigris)",
-                    }}
-                  >
-                    <span
-                      className="step-index"
-                      aria-hidden="true"
-                      style={{
-                        fontFamily: '"Archivo", system-ui, sans-serif',
-                        color: "var(--verdigris)",
-                        marginRight: "0.75rem",
-                      }}
-                    >
-                      {step.index}
-                    </span>
-                    <div>
-                      <h4 className="step-title" style={{ fontFamily: '"Archivo", system-ui, sans-serif', color: "var(--accent)" }}>
-                        {step.title}
-                      </h4>
-                      <p className="step-summary" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                        {step.summary}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+        <div className="approach-grid">
+          <div>
+            <h3 className="column-title">Capabilities</h3>
+            <ul className="capability-list">
+              {capabilities.map((item, index) => (
+                <motion.li
+                  key={item.id}
+                  className="capability"
+                  initial={reduce ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-6% 0px" }}
+                  transition={{
+                    duration: 0.45,
+                    delay: reduce ? 0 : index * 0.08,
+                    ease: EASE_OUT,
+                  }}
+                >
+                  <span className="capability-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h4 className="h4">{item.name}</h4>
+                  <p>{item.summary}</p>
+                </motion.li>
+              ))}
+            </ul>
           </div>
 
-          <div className="approach-stats" style={{ marginTop: "3rem", paddingTop: "2rem", borderTop: "1px solid var(--line-soft)" }}>
-            <h3 className="sub-headline" style={{ fontFamily: '"Archivo", system-ui, sans-serif', marginBottom: "1.5rem" }}>
-              Real stats
-            </h3>
-            <dl className="stats-grid" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-              {contributonStats.map((stat) => (
-                <div key={stat.id} className="stat stat-small">
-                  <span className="stat-rule" aria-hidden="true" />
-                  <dt className="sr-only" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                    {stat.label}
-                  </dt>
-                  <dd>
-                    <span className="stat-value-mask" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                      <span className="stat-value" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                        {stat.value.toLocaleString("en-US")}
-                      </span>
-                    </span>
-                    <span className="stat-label" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                      {stat.label}
-                    </span>
-                    <span className="stat-note" style={{ fontFamily: '"Archivo", system-ui, sans-serif' }}>
-                      {stat.note}
-                    </span>
-                  </dd>
-                </div>
+          <div>
+            <h3 className="column-title">Process</h3>
+            <ol className="process-list">
+              {methodSteps.map((step, index) => (
+                <motion.li
+                  key={step.id}
+                  className="process-step"
+                  initial={reduce ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-6% 0px" }}
+                  transition={{
+                    duration: 0.45,
+                    delay: reduce ? 0 : 0.1 + index * 0.1,
+                    ease: EASE_OUT,
+                  }}
+                >
+                  <span className="process-dot" aria-hidden="true" />
+                  <span className="process-index">{step.index}</span>
+                  <h4 className="h4">{step.title}</h4>
+                  <p>{step.summary}</p>
+                </motion.li>
               ))}
-            </dl>
+            </ol>
           </div>
         </div>
       </div>

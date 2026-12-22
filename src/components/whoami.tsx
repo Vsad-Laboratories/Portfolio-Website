@@ -1,128 +1,198 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Mail } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-import { profile } from "@/content/profile";
+import { SiteButton } from "@/components/ui/button";
+import { mailtoHref, profile } from "@/content/profile";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+const FOCUS_AREAS = [
+  {
+    label: "Compilers & interpreters",
+    desc: "Language design, parser architecture, type systems, and code generation.",
+  },
+  {
+    label: "AI & neural systems",
+    desc: "Spiking networks, agent orchestration, and evaluation that measures results.",
+  },
+  {
+    label: "Security software",
+    desc: "Redaction, network intelligence, and threat models built for real failure modes.",
+  },
+  {
+    label: "Desktop & systems tools",
+    desc: "Native Rust and Qt tooling that carries the engineering to the people using it.",
+  },
+];
+
+const BUILDS = [
+  { name: "Sloter", cat: "Systems", desc: "Custom systems language & compiler" },
+  { name: "VAM", cat: "Utilities", desc: "Native Rust toolkit for Arch Linux" },
+  { name: "Party Panic", cat: "Games", desc: "Round-based Roblox party royale" },
+  { name: "PII Redaction Suite", cat: "Security", desc: "Privacy-first data redaction" },
+];
 
 export function WhoAmISection() {
-  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const reduce = useReducedMotion() ?? false;
 
-  const toggle = () => setOpen(!open);
+  useEffect(() => {
+    if (!expanded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expanded]);
 
   return (
-    <section id="who-am-i" className="section">
+    <section id="who-am-i" className="section" aria-labelledby="whoami-title">
       <div className="wrap">
-        <div className="whoami-head" style={{ borderBottom: "1px solid var(--line-soft)", paddingBottom: "2rem", marginBottom: "2rem" }}>
-          <p className="eyebrow">Who I Am</p>
-          <h2 className="h2" style={{ fontFamily: '"Archivo", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
-            VsadLabs — Owner of VSAD
-          </h2>
-          <div className="whoami-actions" style={{ marginTop: "1rem", justifyContent: "flex-end" }}>
-            <button
-              type="button"
-              onClick={toggle}
-              className="btn btn-ghost btn-sm"
-              style={{ fontFamily: '"Archivo", system-ui, sans-serif', fontSize: "0.875rem", color: "var(--verdigris)" }}
-              aria-label="Read bio section"
-            >
-              Bio
-              <ArrowUpRight className="size-3" style={{ color: "var(--verdigris)" }} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {open && (
-          <div className="whoami-content" style={{ fontFamily: '"Archivo", system-ui, sans-serif', lineHeight: 1.6 }}>
-            <p>
-              **VsadLabs** is the handle. **Owner of VSAD** is the role. A self-taught builder,
-              systems thinker, and founder-at-large of my own universe.
-            </p>
-            <p>
-              - **First-principles thinker.** I break problems down to constraints, physics, and
-                incentives before I touch a tool. If I can't explain *why* it works, I don't trust
-                it yet.
-            </p>
-            <p>
-              - **High-agency.** I don't wait for a roadmap, a team, or a budget. I start with the
-                smallest working thing and pull the rope.
-            </p>
-            <p>
-              - **Systems-obsessed.** I don't want a feature; I want the machine that produces
-                features. My vault, my divisions, my coding rules, and my projects are all designed
-                as systems that compound.
-            </p>
-            <p>
-              - **Disciplined and self-improving.** My days run on written routines, morning
-                training, tracked goals, and reviews. I treat myself as a system worth optimizing.
-            </p>
-            <p>
-              - **Direct and allergic to fluff.** No small talk, no corporate padding, no
-                "synergy." Say the problem, show the evidence, ship the fix.
-            </p>
-            <p>
-              - **Private by default.** "Build in silence. Let the empire speak." I prefer the
-                work to announce itself.
-            </p>
-            <p>
-              - **Ethics with a spine.** I've dropped ideas that crossed my lines and rebuilt them
-                clean (ProveX went from a gambling-shaped idea to a skill-based, proof-before-payout
-                competition platform). I'd rather lose a shortcut than hide a compromise.
-            </p>
-            <p>
-              - **Playful in the raw notes, sharp in the output.** I use military codenames,
-                empire metaphors, emojis, and short-form slang when I'm thinking out loud; I
-                tighten up when the stakes are real.
-            </p>
-            <h3 className="sub-headline" style={{ margin: "2rem 0 1rem 0" }}>
-              What I've Built
-            </h3>
-            <p>
-              I run VSAD as a one-person R&D lab with 15 divisions across aerospace, defense
-              tech, AI, cybersecurity, robotics, propulsion, SaaS, and crypto. Some divisions are
-              doctrine and research; some are running code. All of it is mine.
-            </p>
-            <p>
-              **Public work** includes: Sloter (custom systems language & compiler backend), VAM
-              (native Rust utility platform for Arch Linux), Party Panic (Roblox party royale in
-              Luau), SkyTrace (paper-airplane flight tracker), and PII Redaction Suite (Cloudflare
-              Workers API for privacy).
-            </p>
-            <p>
-              **Skill Set**: Rust, Python, C/C++ (embedded/Arduino/Win32), TypeScript/JavaScript,
-              Luau, SQL, Bash, Sloter (author/designer). Frontend: React, Next.js, Svelte, Vite,
-              Tailwind, Three.js. Backend/APIs: Node.js, Express, FastAPI, Flask, Django, REST,
-              WebSockets, Zod. Data: PostgreSQL, SQLite, Redis, MongoDB, MySQL. DevOps/OS: Linux,
-              Arch Linux, Docker, GitHub Actions, Nginx, Git, CMake.
-            </p>
-            <p>
-              **AI Tools**: I use AI heavily as fast iterators, researchers, and reviewers — not
-              as my author. I own the architecture, the constraints, the decisions, and the final
-              line of code. Tools: Zed, OpenCode, ChatGPT, Claude, Perplexity, Kilo Code, Jules,
-              Cursor, Google Stitch/Figma Make, NotebookLM, Manus, Meshy/Tripo/Hunyuan 3D.
-            </p>
-            <p>
-              **Writing philosophy**: I don't "vibe code" my way to a product. I architect,
-              constrain, implement, verify, then delete. My default is to write the design and
-              constraints myself, then use AI to accelerate the typing, explore options, and review
-              my blind spots. If an AI suggestion doesn't fit the architecture, it gets rewritten
-              or deleted. The final code is mine.
-            </p>
-            <div style={{ marginTop: "2rem", paddingTop: "1rem", borderTop: "1px solid var(--line-soft)" }}>
-              <p style={{ fontWeight: 500, marginBottom: "1rem" }}>
-                Contact me at{" "}
-                <a href={`mailto:${profile.github.handle}`} className="text-link" style={{ color: "var(--verdigris)" }}>
-                  vsad.pvt@gmail.com
-                </a>
+        <div className="whoami-grid">
+          <motion.div
+            className="whoami-copy"
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-8% 0px" }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
+          >
+            <div>
+              <p className="eyebrow">
+                <span>01</span>
+                <span className="eyebrow-slash" aria-hidden="true">
+                  /
+                </span>
+                <span>Who I am</span>
               </p>
-              <p>
-                I'm available for trial problems, system architecture, compiler design, AI agent
-                orchestration, or any hard technical challenge where first-principles engineering
-                and clear decision-making matter.
-              </p>
+              <h2 id="whoami-title" className="h2 mt-4">
+                VsadLabs<span className="dot">.</span>
+              </h2>
             </div>
-          </div>
-        )}
+
+            <p className="body-lg">
+              Independent systems builder and owner of VSAD. I engineer the tools I
+              wish I had — compilers, native Rust tooling, secure distributed
+              systems, and reasoning engines that treat constraints as features,
+              not friction.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <SiteButton
+                href={mailtoHref("Inquiry for VsadLabs")}
+                variant="secondary"
+              >
+                <Mail className="size-4" aria-hidden="true" />
+                Get in touch
+              </SiteButton>
+
+              <SiteButton
+                variant="ghost"
+                aria-expanded={expanded}
+                aria-controls="bio-panel"
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {expanded ? "Show less" : "Read full bio"}
+                <ChevronDown
+                  className={`size-4 transition-transform duration-200 ${
+                    expanded ? "-rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </SiteButton>
+            </div>
+          </motion.div>
+
+          <motion.div
+            id="bio-panel"
+            className="whoami-panel"
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-8% 0px" }}
+            transition={{ duration: 0.55, ease: EASE_OUT, delay: reduce ? 0 : 0.12 }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {expanded ? (
+                <motion.div
+                  key="bio"
+                  initial={reduce ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: reduce ? 0 : 0.25, ease: EASE_OUT }}
+                  className="flex flex-col gap-5"
+                >
+                  <div>
+                    <h3 className="column-title">Profile</h3>
+                    <div className="bio-prose">
+                      <p>
+                        VsadLabs is the handle; <strong>Owner of VSAD</strong> is the
+                        role. I am a self-taught builder who breaks problems down to
+                        constraints, physics, and incentives before touching a tool.
+                        If I cannot explain why it works, I do not trust it yet.
+                      </p>
+                      <p>
+                        I do not wait for a roadmap, team, or budget. I start with
+                        the smallest working thing and pull the rope — then keep
+                        tightening until the result is explicit, fast, and difficult
+                        to break.
+                      </p>
+                      <p>
+                        VSAD is a one-person R&amp;D lab spanning compilers, neural
+                        systems, security software, embedded work, and desktop tools.
+                        Some divisions are research doctrine; some are running code.
+                        All of it is mine.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="column-title">Selected builds</h3>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {BUILDS.map((build) => (
+                        <div key={build.name} className="card p-4">
+                          <span className="caption">{build.cat}</span>
+                          <h4 className="h4 mt-1.5">{build.name}</h4>
+                          <p className="small mt-1.5">{build.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <a
+                    href={mailtoHref("Inquiry for VsadLabs")}
+                    className="link inline-flex items-center gap-1.5 self-start text-sm"
+                  >
+                    {profile.email}
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="focus"
+                  initial={reduce ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: reduce ? 0 : 0.25, ease: EASE_OUT }}
+                >
+                  <h3 className="column-title">Technical focus</h3>
+                  <ul className="focus-list">
+                    {FOCUS_AREAS.map((area) => (
+                      <li key={area.label} className="focus-item">
+                        <span className="focus-dot" aria-hidden="true" />
+                        <div>
+                          <span className="focus-label">{area.label}</span>
+                          <p className="focus-desc">{area.desc}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

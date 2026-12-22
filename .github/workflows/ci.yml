@@ -40,6 +40,6 @@ jobs:
           test -f out/index.html
           test -f out/404.html
           test -f out/og.png
-          test -f out/images/pulsar-poster.png
+          test -f out/favicon.png
           test -f out/_headers
           test ! -e out/whoami.md
