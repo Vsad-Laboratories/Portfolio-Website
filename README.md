@@ -2,7 +2,7 @@
 
 The official portfolio of **VsadLabs** — the independent R&D lab behind **VSAD — Vortex Systems and Defenses**.
 
-**Live:** [vsad.vsad.workers.dev](https://vsad.vsad.workers.dev)
+**Live:** [portfolio.vsad.workers.dev](https://portfolio.vsad.workers.dev)
 
 A deep-space lab interface: near-black neutrals, ivory typography, and a verdigris signal accent (`#9edfc5`). Archivo display type paired with Geist and Geist Mono, a procedural SVG pulsar in the hero, schematic project visuals, and six focused sections.
 
@@ -40,9 +40,9 @@ npm run test:e2e  # Playwright + axe suite
 
 Static export (`out/`) deployed to Cloudflare Workers Static Assets:
 
-- Config: `wrangler.jsonc` (`name: vsad`, `404-page` handling)
+- Config: `wrangler.jsonc` (`name: portfolio`, `404-page` handling)
 - Headers: `public/_headers` (security headers, immutable `/_next/static/*`, 1-week asset caching)
-- URL: `https://vsad.vsad.workers.dev`
+- URL: `https://portfolio.vsad.workers.dev`
 
 ## Ownership
 

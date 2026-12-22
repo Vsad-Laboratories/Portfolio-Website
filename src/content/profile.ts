@@ -1,4 +1,4 @@
-export const SITE_URL = "https://vsad.vsad.workers.dev";
+export const SITE_URL = "https://portfolio.vsad.workers.dev";
 
 export const profile = {
   handle: "VsadLabs",
