@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 
 import { BrandIcon } from "@/components/brand-icon";
@@ -16,10 +15,7 @@ import {
 } from "@/content/profile";
 import { copyText } from "@/lib/clipboard";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-
 export function Footer() {
-  const reduce = useReducedMotion() ?? false;
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<number | null>(null);
 
@@ -50,22 +46,14 @@ export function Footer() {
   return (
     <footer id="contact" className="site-footer" aria-labelledby="contact-title">
       <div className="wrap">
-        <motion.div
-          className="footer-main"
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-8% 0px" }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-        >
+        <div className="footer-main">
           <div className="footer-lead">
             <p className="eyebrow">
-              <span className="eyebrow-index">05</span>
-              <span className="eyebrow-line" aria-hidden="true" />
+              <span className="eyebrow-num">04</span>
               <span>Contact</span>
             </p>
             <h2 id="contact-title" className="footer-title">
-              Have a hard <em className="serif">problem</em>
-              <span className="dot">?</span>
+              Have a hard problem<span className="accent">?</span>
             </h2>
             <p className="footer-copy">
               Trial builds, systems architecture, compiler work, AI
@@ -117,7 +105,7 @@ export function Footer() {
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="footer-mark" aria-hidden="true">
           <p className="footer-word">
@@ -137,7 +125,6 @@ export function Footer() {
                 {label}
               </a>
             ))}
-            <a href="#contact">Contact</a>
           </nav>
 
           <a href="#top" className="to-top">

@@ -1,29 +1,18 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
-
-import { CapabilityGlyph } from "@/components/capability-glyph";
 import { SectionHead } from "@/components/ui/section-head";
 import { capabilities } from "@/content/capabilities";
 import { methodSteps } from "@/content/method";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-
 export function ApproachSection() {
-  const reduce = useReducedMotion() ?? false;
-
   return (
     <section id="approach" className="section approach-section" aria-labelledby="approach-title">
       <div className="wrap">
         <SectionHead
           id="approach-title"
-          index="04"
+          index="03"
           label="Approach"
-          meta="Capabilities · Process · Doctrine"
           title={
             <>
-              Method over <em className="serif">noise</em>
-              <span className="dot">.</span>
+              Method over noise<span className="accent">.</span>
             </>
           }
         >
@@ -34,77 +23,41 @@ export function ApproachSection() {
 
         <ul className="capability-grid">
           {capabilities.map((item, index) => (
-            <motion.li
-              key={item.id}
-              className="capability instrument"
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-6% 0px" }}
-              transition={{
-                duration: 0.5,
-                delay: reduce ? 0 : index * 0.07,
-                ease: EASE_OUT,
-              }}
-            >
-              <div className="capability-top">
-                <span className="capability-index">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="capability-glyph">
-                  <CapabilityGlyph id={item.id} />
-                </span>
-              </div>
-              <h3 className="h4 capability-name">{item.name}</h3>
-              <p className="capability-desc">{item.summary}</p>
-              <span className="capability-foot" aria-hidden="true">
-                Domain / {item.id}
+            <li key={item.id} className="capability">
+              <span className="capability-index">
+                {String(index + 1).padStart(2, "0")}
               </span>
-            </motion.li>
+              <h3 className="capability-name">{item.name}</h3>
+              <p className="capability-desc">{item.summary}</p>
+              <p className="capability-tags">{item.tags.join(" · ")}</p>
+            </li>
           ))}
         </ul>
 
         <div className="process-block">
           <div className="process-head">
-            <h3 className="column-title">Process</h3>
-            <span className="caption process-note">Four steps · same standard every time</span>
+            <h3 className="block-title">Process</h3>
+            <p className="process-note">Four steps · the same standard every time</p>
           </div>
 
           <ol className="process-list">
-            {methodSteps.map((step, index) => (
-              <motion.li
-                key={step.id}
-                className="process-step"
-                initial={reduce ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-6% 0px" }}
-                transition={{
-                  duration: 0.45,
-                  delay: reduce ? 0 : index * 0.08,
-                  ease: EASE_OUT,
-                }}
-              >
-                <span className="process-dot" aria-hidden="true" />
+            {methodSteps.map((step) => (
+              <li key={step.id} className="process-step">
                 <span className="process-index">{step.index}</span>
-                <h4 className="h4 process-title">{step.title}</h4>
+                <h4 className="process-title">{step.title}</h4>
                 <p className="process-desc">{step.summary}</p>
-              </motion.li>
+              </li>
             ))}
           </ol>
         </div>
 
-        <motion.blockquote
-          className="doctrine"
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-6% 0px" }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-        >
+        <blockquote className="doctrine">
           <p className="doctrine-quote">
             &ldquo;Evidence over intentions; report failures{" "}
-            <em className="serif">plainly</em>.&rdquo;
+            <span className="accent">plainly</span>.&rdquo;
           </p>
           <cite className="doctrine-cite">Operating doctrine · VSAD</cite>
-        </motion.blockquote>
+        </blockquote>
       </div>
     </section>
   );

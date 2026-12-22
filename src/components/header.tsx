@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Menu } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useLenis } from "lenis/react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu } from "lucide-react";
 
 import { BrandGlyph } from "@/components/brand-glyph";
 import { BrandIcon } from "@/components/brand-icon";
@@ -16,17 +14,13 @@ import {
 import { allLinks, mailtoHref, navItems, profile } from "@/content/profile";
 import { cn } from "@/lib/utils";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const SCROLL_THRESHOLD = 24;
 const ACTIVE_MARKER = 140;
 
 export function Header() {
-  const reduce = useReducedMotion() ?? false;
-  const lenis = useLenis();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("top");
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -51,10 +45,6 @@ export function Header() {
           current = id;
         }
       }
-      const contact = document.getElementById("contact");
-      if (contact && contact.getBoundingClientRect().top <= ACTIVE_MARKER) {
-        current = "contact";
-      }
       setActive(current);
     };
 
@@ -76,18 +66,11 @@ export function Header() {
   const goToSection = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
-
-    if (lenis) {
-      lenis.scrollTo(target, {
-        immediate: reduce,
-        duration: reduce ? 0 : 0.9,
-      });
-    } else {
-      target.scrollIntoView({
-        behavior: reduce ? "auto" : "smooth",
-        block: "start",
-      });
-    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
   };
 
   const handleSheetNavigate = (id: string) => {
@@ -97,29 +80,21 @@ export function Header() {
 
   return (
     <>
-      <motion.header
-        className={cn("site-header", scrolled && "is-scrolled")}
-        initial={reduce ? false : { y: -72 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: EASE_OUT }}
-      >
+      <header className={cn("site-header", scrolled && "is-scrolled")}>
         <div className="wrap">
-          <nav className="header-inner" aria-label="Primary">
-            <a
-              href="#top"
-              className="brand"
-            >
-              <span className="brand-glyph">
-                <BrandGlyph className="size-7" />
+          <div className="header-inner">
+            <a href="#top" className="brand">
+              <span className="brand-mark">
+                <BrandGlyph className="size-4" />
               </span>
               <span className="brand-name">VsadLabs</span>
               <span className="brand-tag" aria-hidden="true">
-                R&amp;D Lab
+                Independent R&amp;D
               </span>
             </a>
 
-            <div className="primary-nav">
-              {navItems.map(({ id, label }, index) => {
+            <nav className="primary-nav" aria-label="Primary">
+              {navItems.map(({ id, label }) => {
                 const isActive = active === id;
                 return (
                   <a
@@ -128,45 +103,26 @@ export function Header() {
                     className={cn("nav-link", isActive && "is-active")}
                     aria-current={isActive ? "location" : undefined}
                   >
-                    <span className="nav-index" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     {label}
-                    <span className="nav-underline" aria-hidden="true" />
                   </a>
                 );
               })}
-            </div>
+            </nav>
 
-            <div className="header-actions">
-              <a
-                href="#contact"
-                className={cn(
-                  "header-contact",
-                  active === "contact" && "is-active",
-                )}
-                aria-current={active === "contact" ? "location" : undefined}
-              >
-                <span className="status-dot status-dot-sm" aria-hidden="true" />
-                Contact
-                <ArrowDown className="size-3.5" aria-hidden="true" />
-              </a>
-
-              <button
-                ref={menuButtonRef}
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                className="menu-button"
-                aria-label="Open menu"
-                aria-expanded={menuOpen}
-                aria-controls={menuOpen ? "mobile-nav" : undefined}
-              >
-                <Menu className="size-5" aria-hidden="true" />
-              </button>
-            </div>
-          </nav>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="menu-button"
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? "mobile-nav" : undefined}
+            >
+              Menu
+              <Menu className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </motion.header>
+      </header>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
@@ -189,10 +145,12 @@ export function Header() {
               }}
               className="sheet-brand"
             >
-              <BrandGlyph className="size-9" />
+              <span className="brand-mark brand-mark-lg">
+                <BrandGlyph className="size-5" />
+              </span>
               <span>
-                VsadLabs
-                <em>Independent R&amp;D</em>
+                <span className="sheet-brand-name">VsadLabs</span>
+                <span className="sheet-brand-tag">Independent R&amp;D</span>
               </span>
             </a>
 
@@ -214,24 +172,10 @@ export function Header() {
                   <ArrowUpRight className="sheet-arrow size-4" aria-hidden="true" />
                 </a>
               ))}
-              <a
-                href="#contact"
-                onClick={(event) => {
-                  event.preventDefault();
-                  handleSheetNavigate("contact");
-                }}
-                className="sheet-link"
-              >
-                <span className="sheet-index" aria-hidden="true">
-                  {String(navItems.length + 1).padStart(2, "0")}
-                </span>
-                Contact
-                <ArrowUpRight className="sheet-arrow size-4" aria-hidden="true" />
-              </a>
             </nav>
 
             <div className="sheet-section">
-              <p className="caption sheet-section-title">Elsewhere</p>
+              <p className="label">Elsewhere</p>
               <div className="sheet-socials">
                 {allLinks.map((link) => (
                   <a
@@ -255,7 +199,7 @@ export function Header() {
             </div>
 
             <div className="sheet-section">
-              <p className="caption sheet-section-title">Direct</p>
+              <p className="label">Direct</p>
               <a href={mailtoHref("Inquiry for VsadLabs")} className="sheet-email">
                 {profile.email}
               </a>

@@ -6,266 +6,260 @@ async function open(page: Page, path = "/") {
   return response;
 }
 
-function dossierTrigger(page: Page, name: string) {
-  return page.getByRole("button", { name: `Open dossier for ${name}` }).first();
+function caseTrigger(page: Page, name: string) {
+  return page.getByRole("button", { name: `Read case study: ${name}` }).first();
+}
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
 }
 
 test.describe("reduced motion baseline", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("home renders the six sections with a static procedural pulsar", async ({ page }) => {
-    await page.route("https://api.github.com/**", (route) => route.abort());
+  test("home renders the new section order and a restrained editorial hero", async ({
+    page,
+  }) => {
     const response = await open(page);
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(/VsadLabs/);
+    await expect(page).toHaveTitle("VsadLabs — Hard parts, built right.");
     await expect(page.locator("h1")).toContainText("Hard parts");
+    await expect(page.locator("h1")).toContainText("built right");
 
-    for (const id of ["top", "who-am-i", "work", "contribution", "approach", "contact"]) {
+    for (const id of ["top", "work", "about", "approach", "contact"]) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
-    for (const id of ["lab", "ask", "signals", "capabilities", "method"]) {
+    for (const id of ["who-am-i", "contribution", "archive", "signals", "lab", "ask"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
 
-    await expect(page.locator(".hero").locator('svg[role="img"]')).toHaveAttribute(
-      "aria-label",
-      /pulsar/i,
-    );
-    await expect(page.locator("canvas")).toHaveCount(0);
-    await expect(page.locator(".pulsar-poster, .pulsar-stage")).toHaveCount(0);
+    const nav = page.locator('nav[aria-label="Primary"]');
+    await expect(nav.locator("a")).toHaveText(["Work", "About", "Approach", "Contact"]);
+    // Verify each nav link has a valid href pointing to a section ID
+    const links = await nav.locator("a").all();
+    for (const link of links) {
+      const href = await link.getAttribute("href");
+      expect(href).toMatch(/^#(work|about|approach|contact)$/);
+    }
 
     const hero = page.locator("#top");
-    await expect(hero.locator(".hero-stat")).toHaveCount(4);
-    await expect(hero.locator(".hero-stats")).toContainText("38");
-    await expect(hero.locator(".hero-stats")).toContainText("04");
-    await expect(hero.locator(".hero-hud")).toContainText("28°");
-    await expect(hero.locator(".hero-hud-br .hud-val")).toHaveText("000");
-    await hero
-      .getByRole("button", { name: "Emit a pulse from the pulsar" })
-      .click();
-    await expect(hero.locator(".hero-hud-br .hud-val")).toHaveText("001");
+    await expect(hero.locator(".kicker")).toContainText("VsadLabs");
+    await expect(hero.locator(".hero-index-link")).toHaveCount(4);
+    await expect(hero.locator(".hero-index")).toContainText("Sloter");
+    await expect(hero.locator(".hero-index")).toContainText("VAM");
+    await expect(hero.locator(".hero-index")).toContainText("PII Redaction Suite");
+    await expect(hero.locator(".hero-index")).toContainText("Neurin");
+    await expect(hero.locator(".hero-status")).toContainText("Sloter");
+    await expect(hero.locator(".hero-fact")).toHaveCount(3);
+    await expect(hero.getByRole("link", { name: /See selected work/i })).toHaveAttribute(
+      "href",
+      "#work",
+    );
+    await expect(hero.getByRole("link", { name: /Start a conversation/i })).toHaveAttribute(
+      "href",
+      "#contact",
+    );
+
+    // No retired interactive or decorative machinery.
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator(".pulsar-stage, .pulsar-poster, .hero-hud, .hero-tilt")).toHaveCount(0);
+    await expect(page.locator(".section-rail, .scroll-progress, .backdrop-stars")).toHaveCount(0);
+    await expect(hero.locator(".hero-reveal").first()).toHaveCSS("opacity", "1");
   });
 
-  test("work stage switches previews with ticks and lists six featured builds", async ({
+  test("selected work curates four featured case studies and two compact entries", async ({
     page,
   }) => {
     await open(page);
     const work = page.locator("#work");
-    await expect(work.locator(".work-row")).toHaveCount(6);
-    await expect(work.locator(".stage-title")).toHaveText("Sloter");
-    await expect(work.locator(".stage-tick")).toHaveCount(6);
 
-    await work.getByRole("button", { name: "Preview VAM" }).click();
-    await expect(work.locator(".stage-title")).toHaveText("VAM");
-    await expect(work.locator(".stage-progress-count")).toHaveText(/02\s*\/\s*06/);
+    const cards = work.locator(".project-card");
+    await expect(cards).toHaveCount(4);
+    await expect(work.locator(".project-title")).toHaveText([
+      "Sloter",
+      "VAM",
+      "PII Redaction Suite",
+      "Neurin",
+    ]);
+    await expect(work.locator(".project-card .project-visual svg")).toHaveCount(4);
 
-    await work.getByRole("button", { name: "Preview SkyTrace" }).click();
-    await expect(work.locator(".stage-title")).toHaveText("SkyTrace");
-    await expect(work.locator(".stage-progress-count")).toHaveText(/03\s*\/\s*06/);
+    const also = work.locator(".also-item");
+    await expect(also).toHaveCount(2);
+    await expect(work.locator(".also-name")).toHaveText(["SkyTrace", "Leed Studio"]);
+
+    for (const slug of [
+      "sloter",
+      "vam",
+      "pii-redaction-suite",
+      "neurin",
+      "skytrace",
+      "leed-studio",
+    ]) {
+      await expect(page.locator(`#work-${slug}`)).toBeAttached();
+    }
+
+    await expect(page.getByRole("button", { name: /^Read case study:/ })).toHaveCount(6);
+    await expect(work.locator("input, select")).toHaveCount(0);
+    await expect(work).not.toContainText("Full archive");
+    await expect(work).not.toContainText("Archive");
+    await expect(work).not.toContainText("38");
+
+    await expect(caseTrigger(page, "Sloter")).toHaveAttribute(
+      "aria-label",
+      "Read case study: Sloter",
+    );
   });
 
-  test("featured card opens a dossier dialog, Escape closes it, and focus returns", async ({
+  test("case study dialog opens from featured and compact entries, closes on Escape, and restores focus", async ({
     page,
   }) => {
     await open(page);
-    await dossierTrigger(page, "Sloter").click();
+
+    const sloterTrigger = caseTrigger(page, "Sloter");
+    await sloterTrigger.click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { level: 2, name: /Sloter/i })).toBeVisible();
-    await expect(dialog.locator(".project-visual")).toHaveCount(1);
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Sloter");
+    await expect(dialog.locator(".project-visual svg")).toHaveCount(1);
+    await expect(dialog).toContainText("Why it holds");
     await expect(dialog).toContainText("Highlights");
     await expect(dialog).toContainText("Stack");
-    await expect(dialog).toContainText("Ask about Sloter");
+    await expect(dialog).toContainText("Links");
+    await expect(dialog.getByRole("link", { name: /Ask about Sloter/i })).toHaveAttribute(
+      "href",
+      /^mailto:vsad\.pvt@gmail\.com/,
+    );
 
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(dossierTrigger(page, "Sloter")).toBeFocused();
-  });
+    await expect(sloterTrigger).toBeFocused();
 
-  test("dossier browses builds with buttons and arrow keys", async ({ page }) => {
-    await open(page);
-    const trigger = page.locator("#work .work-row").first();
-    await trigger.click();
-
-    const dialog = page.getByRole("dialog");
+    const skyTrigger = caseTrigger(page, "SkyTrace");
+    await skyTrigger.click();
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Sloter");
-
-    await dialog.getByRole("button", { name: /^Next/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("VAM");
-
-    await page.keyboard.press("ArrowRight");
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("SkyTrace");
+    await expect(dialog.getByRole("link", { name: /View SkyTrace on GitHub/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Vsad-Laboratories/skyTrace",
+    );
 
-    await page.keyboard.press("ArrowLeft");
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("VAM");
-
-    await dialog.getByRole("button", { name: /^Previous/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Sloter");
-
-    await page.keyboard.press("Escape");
+    await dialog.getByRole("button", { name: "Close case study" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(trigger).toBeFocused();
+    await expect(skyTrigger).toBeFocused();
   });
 
-  test("archive expands, filters, searches, resets, and paginates", async ({ page }) => {
-    await open(page);
-    const toggle = page.locator("#work .archive-trigger button");
-    await expect(toggle).toHaveText(/Full archive \(38\)/i);
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(toggle).toHaveText(/Hide archive/i);
-
-    const archive = page.locator("#archive");
-    const status = archive.locator('[role="status"][aria-live="polite"]');
-    const group = page.locator('[role="group"][aria-label="Filter builds by domain"]');
-
-    await expect(status).toHaveText(/showing 12 of 38 builds/i);
-    await expect(archive.locator(".archive-row")).toHaveCount(12);
-
-    await group.getByRole("button", { name: /^AI/i }).click();
-    await expect(group.getByRole("button", { name: /^AI/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(status).toHaveText(/showing 7 of 7 builds · filtered/i);
-
-    await page.locator("#archive-search").fill("zzzz-no-match");
-    await expect(page.getByText("No matching builds found.")).toBeVisible();
-    await page.getByRole("button", { name: "Reset filters" }).click();
-    await expect(status).toHaveText(/showing 12 of 38 builds/i);
-
-    await page.getByRole("button", { name: /Show 12 more/i }).click();
-    await expect(status).toHaveText(/showing 24 of 38 builds/i);
-    await expect(archive.locator(".archive-row")).toHaveCount(24);
-  });
-
-  test("archive row opens the dossier for an archived build", async ({ page }) => {
-    await open(page);
-    await page.locator("#work .archive-trigger button").click();
-    const firstRow = page.locator("#archive .archive-row").first();
-    const rowName = await firstRow.locator(".archive-row-name").textContent();
-    expect(rowName).toBeTruthy();
-    await firstRow.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(rowName!.trim());
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  });
-
-  test("who am I expands the bio panel and collapses on Escape", async ({ page }) => {
-    await open(page);
-    const section = page.locator("#who-am-i");
-    const panel = page.locator("#bio-panel");
-    const toggle = section.getByRole("button", { name: /Read full bio/i });
-
-    await expect(panel).toContainText("Technical focus");
-    await expect(section.locator(".whoami-now")).toContainText("Sloter");
-    await expect(section.locator(".whoami-quote")).toContainText(
-      "If I cannot explain why it works",
-    );
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(toggle).toHaveAttribute("aria-controls", "bio-panel");
-
-    await toggle.click();
-    const collapse = section.getByRole("button", { name: /Show less/i });
-    await expect(collapse).toHaveAttribute("aria-expanded", "true");
-    await expect(panel).toContainText("Selected builds");
-    await expect(panel).toContainText("Sloter");
-
-    await page.keyboard.press("Escape");
-    await expect(panel).toContainText("Technical focus");
-    await expect(section.getByRole("button", { name: /Read full bio/i })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-  });
-
-  test("contribution renders the verified GitHub snapshot without fake activity", async ({
+  test("case study dialog browses all six projects with buttons, arrow keys, and wrap-around", async ({
     page,
   }) => {
-    await page.route("https://api.github.com/**", (route) => route.abort());
     await open(page);
-    const section = page.locator("#contribution");
+    await caseTrigger(page, "Sloter").click();
 
-    await expect(section.getByRole("heading", { level: 2 })).toContainText("Signals in the open");
-    await expect(section.locator(".stat-card")).toHaveCount(3);
-    await expect(section.locator(".stat-label")).toHaveText([
-      "Public repositories",
-      "Stars earned",
-      "Followers",
-    ]);
-    await expect(section.locator(".stat-value")).toHaveText(["11", "6", "3"]);
+    const dialog = page.getByRole("dialog");
+    const heading = dialog.getByRole("heading", { level: 2 });
+    await expect(heading).toHaveText("Sloter");
+    await expect(dialog.locator(".case-index")).toHaveText("01 / 06");
 
-    const languageRows = section.locator(".lang-row");
-    await expect(languageRows).toHaveCount(4);
-    await expect(section.locator(".lang-list")).toContainText("Python");
-    await expect(section.locator(".lang-list")).toContainText("JavaScript");
-    await expect(section.locator(".lang-list")).toContainText("Rust");
-    await expect(section.locator(".lang-list")).toContainText("Luau");
-
-    await expect(section).not.toContainText("Total commits");
-    await expect(section).not.toContainText("Activity over last 12 months");
-    await expect(section).not.toContainText("Top languages");
-
-    await expect(section.locator(".source-badge")).toContainText("Verified snapshot");
-    await expect(section.locator(".console-source-note")).toContainText("Dec 2026");
-
-    const ledgerLinks = section.locator(".ledger-row");
-    await expect(ledgerLinks).toHaveCount(4);
-    await expect(ledgerLinks.first()).toHaveAttribute(
+    await dialog.getByRole("button", { name: "Next case study: VAM" }).click();
+    await expect(heading).toHaveText("VAM");
+    await expect(dialog.getByRole("link", { name: /View VAM on GitHub/i })).toHaveAttribute(
       "href",
-      /github\.com\/Vsad-Laboratories\//,
+      "https://github.com/Vsad-Laboratories/VAM",
     );
-    await expect(ledgerLinks.first()).toContainText("llm-prompt-redactor");
 
-    const link = section.getByRole("link", { name: /@Vsad-Laboratories/i });
-    await expect(link).toHaveAttribute("href", "https://github.com/Vsad-Laboratories");
-    await expect(link).toHaveAttribute("target", "_blank");
+    await page.keyboard.press("ArrowRight");
+    await expect(heading).toHaveText("PII Redaction Suite");
+    await expect(dialog.getByRole("link", { name: /llm-prompt-redactor/i })).toBeVisible();
+
+    await page.keyboard.press("ArrowRight");
+    await expect(heading).toHaveText("Neurin");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(heading).toHaveText("SkyTrace");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(heading).toHaveText("Leed Studio");
+    await expect(dialog.locator(".case-index")).toHaveText("06 / 06");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(heading).toHaveText("Sloter");
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(heading).toHaveText("Leed Studio");
+
+    await dialog.getByRole("button", { name: "Previous case study: SkyTrace" }).click();
+    await expect(heading).toHaveText("SkyTrace");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  test("contribution updates from a live GitHub API response", async ({ page }) => {
-    await page.route("https://api.github.com/**", async (route) => {
-      const url = route.request().url();
-      if (url.endsWith("/repos?per_page=100&sort=pushed")) {
-        await route.fulfill({
-          json: [
-            { stargazers_count: 3, language: "Rust" },
-            { stargazers_count: 2, language: "Rust" },
-            { stargazers_count: 1, language: "Python" },
-          ],
-        });
-        return;
-      }
-      await route.fulfill({ json: { public_repos: 14, followers: 5 } });
+  test("about section presents the builder, facts, principle, and public links", async ({
+    page,
+  }) => {
+    const apiRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("api.github.com")) apiRequests.push(request.url());
     });
 
     await open(page);
-    const section = page.locator("#contribution");
-    await expect(section.locator(".stat-value")).toHaveText(["14", "6", "5"]);
-    await expect(section.locator(".lang-row")).toHaveCount(2);
-    await expect(section.locator(".lang-row").nth(0)).toContainText("Rust");
-    await expect(section.locator(".lang-row").nth(0)).toContainText("2 repos · 67%");
-    await expect(section.locator(".lang-row").nth(1)).toContainText("Python");
-    await expect(section.locator(".lang-row").nth(1)).toContainText("1 repo · 33%");
-    await expect(section.locator(".source-badge")).toContainText("Live API");
-    await expect(section.locator(".console-source-note")).toContainText(
-      "Cached 15 minutes",
+    const about = page.locator("#about");
+
+    await expect(about.getByRole("heading", { level: 2 })).toContainText(
+      "The builder behind VsadLabs",
     );
+    await expect(about.locator(".about-quote")).toContainText(
+      "If I cannot explain why it works",
+    );
+    await expect(about.locator(".facts-row")).toHaveCount(4);
+    await expect(about.locator(".facts-row dt")).toHaveText([
+      "Role",
+      "Focus",
+      "Currently",
+      "Practice",
+    ]);
+    await expect(about.locator(".about-facts")).toContainText("Building Sloter");
+
+    const links = about.locator(".about-link");
+    await expect(links).toHaveCount(3);
+    await expect(links.nth(0)).toHaveAttribute("href", "https://github.com/Vsad-Laboratories");
+    await expect(links.nth(1)).toHaveAttribute("href", "https://x.com/VsadTech");
+    await expect(links.nth(2)).toHaveAttribute("href", "https://www.youtube.com/@thevsad");
+    for (let index = 0; index < 3; index += 1) {
+      await expect(links.nth(index)).toHaveAttribute("target", "_blank");
+      await expect(links.nth(index)).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    await expect(about.getByRole("link", { name: "vsad.pvt@gmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:vsad.pvt@gmail.com",
+    );
+    await expect(about).not.toContainText("Open source");
+    await expect(about).not.toContainText("Public repositories");
+
+    expect(apiRequests).toEqual([]);
   });
 
-  test("approach renders four capabilities and the four-step process only", async ({
+  test("approach renders four capabilities, four process steps, and the doctrine", async ({
     page,
   }) => {
     await open(page);
     const approach = page.locator("#approach");
-    await expect(approach).toContainText("Method over noise");
+
+    await expect(approach.getByRole("heading", { level: 2 })).toContainText(
+      "Method over noise",
+    );
     await expect(approach.locator(".capability")).toHaveCount(4);
-    await expect(approach.locator(".capability-glyph svg")).toHaveCount(4);
+    await expect(approach.locator(".capability-name")).toHaveText([
+      "Systems",
+      "Intelligence",
+      "Security",
+      "Product",
+    ]);
+    await expect(approach.locator(".capability-tags")).toHaveCount(4);
     await expect(approach.locator(".process-step")).toHaveCount(4);
     await expect(approach.locator(".doctrine")).toContainText(
       "Evidence over intentions",
@@ -279,32 +273,49 @@ test.describe("reduced motion baseline", () => {
   }) => {
     await open(page);
     const footer = page.locator("#contact");
+
+    await expect(footer.locator(".footer-title")).toHaveText("Have a hard problem?");
     await expect(footer.getByRole("button", { name: /Copy email/i })).toBeVisible();
     await expect(footer.getByRole("link", { name: /Email directly/i })).toHaveAttribute(
       "href",
       /^mailto:vsad\.pvt@gmail\.com/,
     );
+    await expect(footer.locator(".footer-email")).toHaveText("vsad.pvt@gmail.com");
+
+    await expect(footer.locator(".link-card")).toHaveCount(3);
     await expect(footer.getByRole("link", { name: /GitHub/i })).toHaveAttribute(
       "href",
       "https://github.com/Vsad-Laboratories",
+    );
+    await expect(footer.getByRole("link", { name: /^X/i })).toHaveAttribute(
+      "href",
+      "https://x.com/VsadTech",
     );
     await expect(footer.getByRole("link", { name: /YouTube/i })).toHaveAttribute(
       "href",
       "https://www.youtube.com/@thevsad",
     );
-    await expect(footer.locator(".link-card")).toHaveCount(3);
+
     await expect(footer.locator(".footer-mark")).toHaveAttribute("aria-hidden", "true");
+    await expect(footer.locator(".footer-nav a")).toHaveText([
+      "Work",
+      "About",
+      "Approach",
+      "Contact",
+    ]);
     await expect(footer.getByRole("link", { name: /Back to top/i })).toHaveAttribute(
       "href",
       "#top",
     );
     await expect(footer).not.toContainText("Open source");
+    await expect(footer.locator('a[href*="vsad-portfolio"]')).toHaveCount(0);
   });
 
   test("404 page is styled and routes home", async ({ page }) => {
     const response = await page.goto("/definitely-not-a-real-route");
     expect(response?.status()).toBe(404);
-    await expect(page.locator("h1")).toContainText(/lab/i);
+    await expect(page.locator("h1")).toContainText("This page isn't here");
+    await expect(page).toHaveTitle(/404/);
     await page.getByRole("link", { name: /Return home/i }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("h1")).toContainText("Hard parts");
@@ -320,8 +331,11 @@ test.describe("motion enabled", () => {
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await open(page);
+
     const copy = page.getByRole("button", { name: /Copy email/i });
+    await copy.scrollIntoViewIfNeeded();
     await copy.click();
+
     await expect(page.getByRole("button", { name: /Copied/i })).toBeVisible();
     await expect(page.locator("[data-sonner-toast]")).toContainText("Email copied");
     const clip = await page.evaluate(() => navigator.clipboard.readText());
@@ -331,40 +345,59 @@ test.describe("motion enabled", () => {
     });
   });
 
-  test("hero pulsar drags to orbit and updates its readout", async ({ page }) => {
-    await open(page);
-    const tilt = page.locator(".hero-tilt");
-    const box = await tilt.boundingBox();
-    expect(box).not.toBeNull();
-    const cx = box!.x + box!.width / 2;
-    const cy = box!.y + box!.height / 2;
-
-    await page.mouse.move(cx, cy);
-    await page.mouse.down();
-    await page.mouse.move(cx + 72, cy - 28, { steps: 8 });
-    await page.mouse.up();
-
-    const hud = page.locator(".hero-hud-tr");
-    await expect(hud).toContainText(/Yaw\s+[+−]\d{3}°/);
-    await expect(hud).not.toContainText("Yaw +000°");
-    await expect(hud).not.toContainText("Pitch +000°");
-  });
-
   test("header navigates smoothly and tracks the active section", async ({ page }) => {
     await open(page);
-    await page.locator('nav[aria-label="Primary"] a[href="#contribution"]').click();
+    const header = page.locator(".site-header");
+    await expect(header).not.toHaveClass(/is-scrolled/);
+
+    const nav = page.locator('nav[aria-label="Primary"]');
+
+    await nav.locator('a[href="#work"]').click();
     await expect
       .poll(
         () =>
           page.evaluate(() =>
-            Math.round(document.querySelector("#contribution")!.getBoundingClientRect().top),
+            Math.round(document.querySelector("#work")!.getBoundingClientRect().top),
           ),
         { timeout: 15_000 },
       )
-      .toBeLessThan(160);
-    await expect(
-      page.locator('nav[aria-label="Primary"] a[href="#contribution"]'),
-    ).toHaveAttribute("aria-current", "location");
+      .toBeLessThan(170);
+    await expect(nav.locator('a[href="#work"]')).toHaveAttribute("aria-current", "location");
+    await expect(header).toHaveClass(/is-scrolled/);
+
+    await nav.locator('a[href="#about"]').click();
+    await expect(nav.locator('a[href="#about"]')).toHaveAttribute("aria-current", "location");
+
+    await nav.locator('a[href="#approach"]').click();
+    await expect(nav.locator('a[href="#approach"]')).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+
+    await nav.locator('a[href="#contact"]').click();
+    await expect(nav.locator('a[href="#contact"]')).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+  });
+
+  test("home loads without console errors or external API calls", async ({ page }) => {
+    const errors: string[] = [];
+    const external: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      const url = request.url();
+      if (!url.startsWith("http://127.0.0.1")) external.push(url);
+    });
+
+    await open(page);
+    await page.waitForTimeout(300);
+
+    expect(errors).toEqual([]);
+    expect(external).toEqual([]);
   });
 });
 
@@ -376,17 +409,33 @@ test.describe("mobile", () => {
     deviceScaleFactor: 2,
   });
 
-  test("mobile navigation sheet and dossier fit the viewport with zero overflow", async ({
+  test("mobile navigation sheet opens, navigates, closes, and never overflows", async ({
     page,
   }) => {
     await open(page);
+    await expectNoHorizontalOverflow(page);
 
-    await expect(page.locator(".work-mobile-card")).toHaveCount(6);
-    await expect(page.locator(".work-stage")).toBeHidden();
+    await expect(page.locator('nav[aria-label="Primary"]')).toBeHidden();
+    await expect(page.locator(".work-stage")).toHaveCount(0);
+    await expect(page.locator(".work-mobile-card")).toHaveCount(0);
+    await expect(page.locator(".project-card")).toHaveCount(4);
+    await expect(page.locator(".also-item")).toHaveCount(2);
 
-    await page.getByRole("button", { name: "Open menu" }).click();
+    const menuButton = page.getByRole("button", { name: "Open menu" });
+    await menuButton.click();
     const sheet = page.locator("#mobile-nav");
     await expect(sheet).toBeVisible();
+    await expect(sheet.locator(".sheet-link")).toHaveCount(4);
+    await expect(sheet.locator(".sheet-social")).toHaveCount(3);
+
+    const sheetBox = await sheet.boundingBox();
+    expect(sheetBox).not.toBeNull();
+    // Sheet may have small negative x due to transform animation;
+    // ensure no horizontal overflow beyond viewport
+    expect(sheetBox!.x + sheetBox!.width).toBeLessThanOrEqual(391);
+
+    await expectNoHorizontalOverflow(page);
+
     await sheet.locator('a[href="#work"]').click();
     await expect(sheet).toBeHidden();
     await expect
@@ -395,24 +444,37 @@ test.describe("mobile", () => {
       )
       .toBeLessThan(180);
 
-    await dossierTrigger(page, "Sloter").click();
+    await menuButton.click();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+
+    await menuButton.click();
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Close menu" }).click();
+    await expect(sheet).toBeHidden();
+  });
+
+  test("mobile case study dialog fits the viewport and navigates", async ({ page }) => {
+    await open(page);
+    await caseTrigger(page, "Sloter").click();
+
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await page.waitForTimeout(450);
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Sloter");
+
     const box = await dialog.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(391);
     expect(box!.y).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(390.5);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(844.5);
-    await expect(dialog.locator(".project-visual")).toHaveCount(1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(845);
+    await expectNoHorizontalOverflow(page);
 
-    await dialog.getByRole("button", { name: "Close dossier" }).click();
+    await dialog.getByRole("button", { name: "Next case study: VAM" }).click();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("VAM");
+
+    await dialog.getByRole("button", { name: "Close case study" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(0);
   });
 });

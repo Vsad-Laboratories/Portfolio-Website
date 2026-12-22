@@ -15,7 +15,6 @@ async function expectNoViolations(page: Page) {
 }
 
 async function openHome(page: Page) {
-  await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/");
   await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
 }
@@ -33,34 +32,15 @@ test("404 page has no WCAG A/AA violations", async ({ page }) => {
   await expectNoViolations(page);
 });
 
-test("open dossier dialog has no WCAG A/AA violations", async ({ page }) => {
+test("open case study dialog has no WCAG A/AA violations", async ({ page }) => {
   await openHome(page);
-  await page.getByRole("button", { name: "Open dossier for Sloter" }).first().click();
+  await page.getByRole("button", { name: "Read case study: Sloter" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.waitForTimeout(300);
   await expectNoViolations(page);
 });
 
-test("expanded bio panel has no WCAG A/AA violations", async ({ page }) => {
-  await openHome(page);
-  await page
-    .locator("#who-am-i")
-    .getByRole("button", { name: /Read full bio/i })
-    .click();
-  await expect(page.locator("#bio-panel")).toContainText("Selected builds");
-  await page.waitForTimeout(300);
-  await expectNoViolations(page);
-});
-
-test("open archive has no WCAG A/AA violations", async ({ page }) => {
-  await openHome(page);
-  await page.locator("#work .archive-trigger button").click();
-  await expect(page.locator("#archive")).toBeVisible();
-  await page.waitForTimeout(500);
-  await expectNoViolations(page);
-});
-
-test("mobile menu has no WCAG A/AA violations", async ({ page }) => {
+test("mobile menu sheet has no WCAG A/AA violations", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openHome(page);
   await page.getByRole("button", { name: "Open menu" }).click();
@@ -79,6 +59,14 @@ test.describe("mobile", () => {
 
   test("mobile home has no WCAG A/AA violations", async ({ page }) => {
     await openHome(page);
+    await page.waitForTimeout(300);
+    await expectNoViolations(page);
+  });
+
+  test("mobile case study dialog has no WCAG A/AA violations", async ({ page }) => {
+    await openHome(page);
+    await page.getByRole("button", { name: "Read case study: Sloter" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
     await page.waitForTimeout(300);
     await expectNoViolations(page);
   });

@@ -9,8 +9,6 @@ export const profile = {
     label: "GitHub",
     handle: "@Vsad-Laboratories",
     href: "https://github.com/Vsad-Laboratories",
-    apiUser: "https://api.github.com/users/Vsad-Laboratories",
-    apiRepos: "https://api.github.com/users/Vsad-Laboratories/repos?per_page=100&sort=pushed",
   },
   x: {
     label: "X",
@@ -64,10 +62,10 @@ export const socialLinks: DirectoryLink[] = [
 export const allLinks = [...developerLinks, ...socialLinks];
 
 export const navItems = [
-  { id: "who-am-i", label: "Who am I" },
   { id: "work", label: "Work" },
-  { id: "contribution", label: "Contribution" },
+  { id: "about", label: "About" },
   { id: "approach", label: "Approach" },
+  { id: "contact", label: "Contact" },
 ] as const;
 
 export type SectionId = (typeof navItems)[number]["id"];

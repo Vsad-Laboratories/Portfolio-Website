@@ -29,10 +29,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-[65] bg-black/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        className,
-      )}
+      className={cn("dialog-overlay", className)}
       {...props}
     />
   );
@@ -53,15 +50,12 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        className={cn("fixed z-[70]", className)}
+        className={cn("dialog-content", className)}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            className="absolute top-3.5 right-3.5 z-10 inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-deep)]/75 text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
-          >
+          <DialogPrimitive.Close className="dialog-close">
             <XIcon className="size-4" aria-hidden="true" />
             <span className="sr-only">{closeLabel}</span>
           </DialogPrimitive.Close>

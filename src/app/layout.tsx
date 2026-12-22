@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
 
 import { SITE_URL } from "@/content/profile";
 import "./globals.css";
@@ -22,17 +22,9 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
 const SITE_TITLE = "VsadLabs — Hard parts, built right.";
 const SITE_DESCRIPTION =
-  "VsadLabs is the independent R&D lab of VSAD — Vortex Systems and Defenses. Compilers, neural systems, security software, and desktop tools, built end to end.";
+  "Portfolio of VsadLabs — the independent R&D lab of VSAD. Compilers, native Rust tools, security software, and neural systems, built end to end.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -93,7 +85,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060708",
+  themeColor: "#0a0a09",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -105,7 +97,7 @@ const JSON_LD = {
   "@type": "Person",
   name: "VsadLabs",
   alternateName: "VSAD — Vortex Systems and Defenses",
-  jobTitle: "Owner, VSAD",
+  jobTitle: "Independent systems builder, Owner of VSAD",
   email: "mailto:vsad.pvt@gmail.com",
   url: SITE_URL,
   sameAs: [
@@ -128,7 +120,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`dark ${archivo.variable} ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      className={`dark ${archivo.variable} ${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
