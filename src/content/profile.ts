@@ -4,7 +4,7 @@ export const profile = {
   handle: "VsadLabs",
   legalName: "VSAD — Vortex Systems and Defenses",
   role: "Independent R&D lab",
-  email: "vsad.pvt@gmail.com",
+  email: "vsad@vsad.co",
   github: {
     label: "GitHub",
     handle: "@Vsad-Laboratories",

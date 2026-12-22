@@ -1,49 +1,65 @@
-# VsadLabs Portfolio
+# VsadLabs
 
-The official portfolio of **VsadLabs** — the independent R&D lab behind **VSAD — Vortex Systems and Defenses**.
+A curated portfolio showcasing selected systems, security, and AI work — not a startup landing page, not a full archive.
 
-**Live:** [portfolio.vsad.workers.dev](https://portfolio.vsad.workers.dev)
+## Philosophy
 
-A deep-space lab interface: near-black neutrals, ivory typography, and a verdigris signal accent (`#9edfc5`). Archivo display type paired with Geist and Geist Mono, a procedural SVG pulsar in the hero, schematic project visuals, and six focused sections.
+This portfolio presents **six real projects** chosen for their technical depth and editorial quality. Every project is designed, implemented, tested, and documented end to end. The presentation is restrained, professional, and typographic — no neon, no starfield, no decorative strings, no grids, no glows.
+
+> **Hard parts, built right.**
+
+## Live
+
+[https://portfolio.vsad.workers.dev](https://portfolio.vsad.workers.dev)
+
+## Projects
+
+### Featured
+
+| Project | Category | Status |
+|---------|----------|--------|
+| **Sloter** | Systems language + compiler | Active development |
+| **VAM** | Native Rust CLI + TUI for Arch Linux | Public on GitHub |
+| **PII Redaction Suite** | Privacy infrastructure (API, Python, Node clients) | Live API · Zyla 16371 |
+| **Neurin** | Sparse spiking neural graph, Rust std-only | v1 · 67 tests · Private |
+
+### Also Selected
+
+| Project | Category | Status |
+|---------|----------|--------|
+| **SkyTrace** | Computer vision + hardware flight tracker | hackPHS 2026 winner |
+| **Leed Studio** | Local-first AI dev studio (Tauri v2 / Svelte / Rust) | v1.0.0 · Private |
 
 ## Sections
 
-| Section | Contents |
-| --- | --- |
-| **Hero** | Headline, concise identity, primary actions, and an interactive procedural SVG pulsar with pointer tilt, orbiting rings, and misaligned dipole beams |
-| **Who am I** | Short introduction, technical focus areas, expandable full bio and selected builds |
-| **Work** | Six featured builds with animated schematic visuals, Radix dossier dialogs, and a collapsible filterable, searchable, paginated archive of all 38 builds |
-| **Contribution** | Live public GitHub metrics — repositories, stars, followers, and primary-language share — from the GitHub API with a verified snapshot fallback |
-| **Approach** | Four capability areas and a four-step engineering method |
-| **Contact / Footer** | Direct email with copy-to-clipboard toast, developer and social link cards, back-to-top |
+- **Hero** — "Hard parts, built right." with 4 featured project index and contact CTA
+- **Work** — 4 featured case studies in a 2×2 grid, plus 2 compact "also selected" rows
+- **About** — Builder bio, operating principle quote, profile facts, public links (GitHub / X / YouTube)
+- **Approach** — 4 core capabilities with tags, 4-step engineering process, operating doctrine
+- **Contact/Footer** — "Have a hard problem?" CTA, copy-email toast, 3 directory link cards, giant VSADLABS wordmark, nav, back-to-top
 
-## Stack
+## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, static export) · React 19 · TypeScript 5.9 strict
-- **Styling:** Tailwind CSS v4 with semantic tokens in `src/app/design-system.css`
-- **Typography:** Archivo, Geist, Geist Mono via `next/font/google`
-- **Motion:** Motion 15 (springs, reveals, reduced-motion aware), Lenis smooth scroll, CSS schematic animation
-- **UI:** Radix Dialog & Sheet, Lucide icons, Simple Icons, Sonner toasts
-- **Quality:** ESLint, `tsc --noEmit`, Playwright, `@axe-core/playwright`
+- **Framework**: Next.js 16.5.3 (static export, `output: "export"`)
+- **Language**: TypeScript 5.9, strict mode
+- **Styling**: Tailwind CSS 4.3, custom design-system.css, sections.css (0 `motion`, 0 `lenis`, 0 `tw-animate-css`)
+- **Components**: React 19, Radix Dialog/Sheet, Lucide icons, Simple Icons, Sonner toasts
+- **Fonts**: Archivo (Google), Geist / Geist Mono (Google)
+- **Build**: `npm run build` → static `out/` → Cloudflare auto-deploy on `git push origin main`
 
-## Local development
+## Core Constraints (never compromise these)
 
-```bash
-npm install
-npm run dev       # http://localhost:3000
-npm run check     # lint + typecheck + static export
-npm run preview   # serve out/ on http://127.0.0.1:4173
-npm run test:e2e  # Playwright + axe suite
-```
+- ✅ No Mistakes — thorough testing, typecheck, lint before every push
+- ✅ Ask anything if needed — no hidden assumptions
+- ✅ Procedural visuals only — no external GLB/photos in the canvas work
+- ✅ Static export + Cloudflare auto-deploy on `origin/main` push
+- ✅ Never label repo "Open source" or link a private repo
+- ✅ Run full checks/tests before pushing
 
-## Deployment
+## License
 
-Static export (`out/`) deployed to Cloudflare Workers Static Assets:
+MIT — see `LICENSE` for details.
 
-- Config: `wrangler.jsonc` (`name: portfolio`, `404-page` handling)
-- Headers: `public/_headers` (security headers, immutable `/_next/static/*`, 1-week asset caching)
-- URL: `https://portfolio.vsad.workers.dev`
+---
 
-## Ownership
-
-© 2026 VsadLabs · VSAD — Vortex Systems and Defenses.
+Built with taste, restraint, and a commitment to honest engineering.
